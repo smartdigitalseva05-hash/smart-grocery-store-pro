@@ -1,0 +1,33 @@
+/* Smart Business Pro — accessible light theme
+   High-contrast, low-glare surfaces with readable text across app pages. */
+:root{color-scheme:light!important;--bg:#ffffff!important;--panel:#ffffff!important;--line:#d1d5db!important;--muted:#4b5563!important;--text:#111827!important;--white:#111827!important;--accent:#087f5b!important}
+html{color-scheme:light!important;background:#fff!important}
+body{background:#fff!important;color:#111827!important}
+main,.wrap,.container{color:#111827}
+.panel,.card,.hero,.product,.order,.metric,.shop-card,.review,.profile,.quick-find-box,.quick-find-head,.quick-find-result,.owner-workspace-inner,.owner-workspace-panel{background:#fff!important;color:#111827!important;border-color:#d1d5db!important;box-shadow:0 2px 10px #1118270a!important}
+.owner-workspace-tabs{background:#fff!important;border-color:#d1d5db!important;backdrop-filter:none!important}
+.owner-workspace-tab,.owner-workspace-tab.is-pinned{background:#f3f4f6!important;color:#111827!important;border:1px solid #d1d5db!important;box-shadow:none!important}
+.owner-workspace-tab.active,.owner-workspace-tab[aria-selected=true]{background:#e6f4ee!important;color:#07543e!important;border:1px solid #087f5b!important;box-shadow:0 0 0 1px #087f5b22!important}
+h1,h2,h3,h4,h5,h6,p,li,label,strong,b,span,td,th,summary,.brand,.name,.role,.sub,.muted,.small,.field,.foot,.notice,.pill,.quick-find-title,.quick-find-hint,.quick-find-empty{color:inherit}
+.muted,.sub,.small,.foot,.quick-find-hint,.quick-find-empty{color:#4b5563!important}
+h3,.kicker{color:#07543e!important}
+a{color:#065f46}
+a:not(.btn):not(.secondary):not(.pillbtn){color:#065f46!important}
+input,select,textarea,.quick-find-input{background:#fff!important;color:#111827!important;border:1px solid #9ca3af!important;caret-color:#111827}
+input::placeholder,textarea::placeholder{color:#6b7280!important;opacity:1}
+input:focus,select:focus,textarea:focus,.quick-find-input:focus{outline:3px solid #087f5b!important;outline-offset:1px!important;border-color:#087f5b!important}
+button,.btn{background:#087f5b!important;color:#fff!important;border:1px solid #087f5b!important;box-shadow:none!important}
+button.secondary,button.light,.secondary,.btn-light,a.secondary,.tabs button,.nav a,.toplink,.quick-find-close{background:#e5e7eb!important;color:#111827!important;border:1px solid #9ca3af!important}
+button.danger,.danger{background:#b42318!important;color:#fff!important}
+button:focus-visible,a:focus-visible{outline:3px solid #087f5b!important;outline-offset:3px!important}
+.notice,.note{background:#f3f4f6!important;color:#374151!important;border:1px solid #d1d5db!important}
+.notice.error,.error{background:#fef2f2!important;color:#991b1b!important}
+.notice.success,.success{background:#ecfdf5!important;color:#065f46!important}
+.pill,.status{background:#f3f4f6!important;color:#374151!important;border-color:#d1d5db!important}
+.quick-find-overlay,.modal{background:#11182799!important}
+.quick-find-box,.modal-card{background:#fff!important;color:#111827!important;border:1px solid #d1d5db!important}
+.quick-find-result{background:#f9fafb!important;color:#111827!important}
+.quick-find-result:hover,.quick-find-result:focus{background:#e6f4ee!important;border-color:#087f5b!important}
+.quick-find-result strong,.quick-find-result small{color:#111827!important}
+.hidden{display:none!important}
+::selection{background:#bbf7d0;color:#111827}
