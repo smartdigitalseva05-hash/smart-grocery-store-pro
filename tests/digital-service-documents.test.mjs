@@ -21,7 +21,8 @@ test("document metadata writes require the active owning shopkeeper and matching
   assert.match(migration, /a\.shop_id = digital_service_documents\.shop_id/);
   assert.match(migration, /private\.is_digital_service_document_owner\(shop_id\)/);
   assert.match(migration, /grant select, insert, delete on public\.digital_service_documents to authenticated/i);
-  assert.doesNotMatch(migration, /grant[^;]*update[^;]*digital_service_documents/i);
+  assert.doesNotMatch(migration, /grant[^;]*delete[^;]*digital_service_documents/i);
+  assert.match(migration, /public\\.delete_digital_service_document[\\s\\S]*?security invoker/i);
 });
 
 test("Storage reads, uploads and deletes are bucket- and tenant-scoped", () => {
