@@ -186,6 +186,20 @@ a{color:#1d4ed8}
 <div class="row" style="align-items:end"><label class="field" style="flex:1;min-width:160px">Filter entries<select id="ledgerFilter"><option value="">All entries</option><option value="sale">Sales</option><option value="purchase">Purchases</option><option value="expense">Expenses</option><option value="customer_payment">Customer payments</option><option value="supplier_payment">Supplier payments</option><option value="sales_return">Sales returns</option><option value="purchase_return">Purchase returns</option><option value="service_income">Service income</option><option value="room_income">Room income</option><option value="salary_payment">Salary payments</option><option value="refund">Refunds</option><option value="other_income">Other income</option><option value="other_expense">Other expenses</option></select></label><button id="ledgerExport" class="secondary" type="button">Export accounts CSV</button></div>
 <div id="businessLedgerList" class="products"></div><div id="ledgerListMessage" class="notice" role="status"></div>
 <p class="sub">Separate ledger for this shop and category. This entry tracker does not yet deduct inventory automatically, calculate statutory GST, or reconcile external UPI/bank settlements.</p></section>
+<section class="panel" id="dailyControlCenter">
+ <div class="row"><div><h1>📊 Daily Shop Control Center</h1><div class="sub">Aaj ka kaam ek jagah: sales, collection, pending orders, stock aur follow-up.</div></div><button id="dailyControlRefresh" class="secondary" type="button">Refresh today</button></div>
+ <div class="formgrid" style="margin-top:12px">
+  <div class="product"><div class="sub">Today's orders</div><h2 id="dailyOrdersCount">—</h2></div>
+  <div class="product"><div class="sub">Paid collection today</div><h2 id="dailyPaidCollection">—</h2></div>
+  <div class="product"><div class="sub">Payment pending</div><h2 id="dailyPendingCollection">—</h2></div>
+  <div class="product"><div class="sub">Open orders to handle</div><h2 id="dailyOpenOrders">—</h2></div>
+  <div class="product"><div class="sub">Low / out-of-stock products</div><h2 id="dailyLowStock">—</h2></div>
+  <div class="product"><div class="sub">Products listed</div><h2 id="dailyProductCount">—</h2></div>
+ </div>
+ <div class="product" style="margin-top:12px"><strong>Today's order follow-up</strong><div id="dailyOrderFollowups" class="products"></div></div>
+ <div class="product" style="margin-top:12px"><strong>Stock that needs attention</strong><div id="dailyStockFollowups" class="products"></div></div>
+ <div id="dailyControlMessage" class="notice" role="status">Select a shop to load today's activity.</div>
+</section>
 <section class="panel" id="advancedAlertsPanel"><div class="row"><div><h1>⚡ Advanced Smart Alerts</h1><div class="sub">Shop-specific reminders and risk signals. Only this selected shop's records are checked.</div></div><button id="advancedAlertsRefresh" class="secondary" type="button">Refresh alerts</button></div><div id="advancedAlertsList" class="products"><div class="notice">Alerts load after selecting a shop.</div></div><div id="advancedAlertsMessage" class="notice" role="status"></div></section>
 <section class="panel" id="shopGrowthTools">
 <div class="row"><div><h1>Shop Growth Toolkit</h1><div class="sub">Promote your shop, monitor stock and understand recent activity.</div></div><button id="growthRefresh" class="secondary" type="button">Refresh insights</button></div>
@@ -1209,6 +1223,7 @@ async function loadGrowthInsights(){
 }
 function bindGrowthTools(){
  $("growthRefresh").addEventListener("click",loadGrowthInsights);
+ $("dailyControlRefresh").addEventListener("click",loadDailyControlCenter);
  $("exportBusinessReport").addEventListener("click",exportBusinessReports);
  $("financialPeriod").addEventListener("change",loadFinancialSummary);
  $("advancedAlertsRefresh").addEventListener("click",loadAdvancedAlerts);
@@ -1479,6 +1494,39 @@ async function saveCoupon(e){
  const {error}=await db.from("shop_coupons").insert({shop_id:currentShop.id,code,discount_type:type,discount_value:value,minimum_order_amount:minimum,maximum_discount:maximum,usage_limit:limit,starts_at:starts,ends_at:ends,is_active:true});if(error)return say("couponMessage","Coupon save failed: "+error.message,true);$("couponForm").reset();$("couponMinimum").value="0";say("couponMessage","Coupon created. Customers can redeem it at checkout; the database validates dates, minimum order, usage limit and discount before applying it.");await loadStorefrontManager();
 }
 
+async function loadDailyControlCenter(){
+ if(!currentShop)return;
+ const host=$("dailyControlMessage");host.textContent="Loading today's shop activity…";host.classList.remove("error");
+ const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);end.setDate(end.getDate()+1);
+ const [ordersRes,productsRes]=await Promise.all([
+  db.from("orders").select("id,total,status,payment_status,created_at").eq("shop_id",currentShop.id).gte("created_at",start.toISOString()).lt("created_at",end.toISOString()).order("created_at",{ascending:false}).limit(500),
+  db.from("products").select("id,name,stock,is_available").eq("shop_id",currentShop.id).order("name").limit(5000)
+ ]);
+ if(ordersRes.error||productsRes.error){host.textContent="Daily summary unavailable: "+(ordersRes.error?.message||productsRes.error?.message||"Could not load shop data.");host.classList.add("error");return}
+ const orders=ordersRes.data||[],products=productsRes.data||[];
+ const excluded=o=>["cancelled","refunded"].includes(String(o.status||"").toLowerCase());
+ const valid=orders.filter(o=>!excluded(o));
+ const paid=valid.filter(o=>String(o.payment_status||"").toLowerCase()==="paid");
+ const pending=valid.filter(o=>!["paid","refunded"].includes(String(o.payment_status||"").toLowerCase()));
+ const closed=["delivered","completed","cancelled","refunded"].includes.bind(["delivered","completed","cancelled","refunded"]);
+ const open=valid.filter(o=>!closed(String(o.status||"").toLowerCase()));
+ const lowLimit=Math.max(0,Number($("lowStockLimit")?.value)||5);
+ const low=products.filter(p=>Number(p.stock||0)<=lowLimit);
+ $("dailyOrdersCount").textContent=orders.length.toLocaleString("en-IN");
+ $("dailyPaidCollection").textContent=money(paid.reduce((n,o)=>n+Number(o.total||0),0));
+ $("dailyPendingCollection").textContent=money(pending.reduce((n,o)=>n+Number(o.total||0),0));
+ $("dailyOpenOrders").textContent=open.length.toLocaleString("en-IN");
+ $("dailyLowStock").textContent=low.length.toLocaleString("en-IN");
+ $("dailyProductCount").textContent=products.length.toLocaleString("en-IN");
+ const orderList=$("dailyOrderFollowups");orderList.replaceChildren();
+ const addLine=(target,title,detail)=>{const row=document.createElement("div");row.className="row";const a=document.createElement("span");a.textContent=title;const b=document.createElement("b");b.textContent=detail;row.append(a,b);target.append(row)};
+ if(!open.length)addLine(orderList,"No open orders","All caught up");
+ else open.slice(0,8).forEach(o=>addLine(orderList,"Order "+String(o.id).slice(0,8)+" · "+(o.status||"new"),money(o.total)));
+ const stockList=$("dailyStockFollowups");stockList.replaceChildren();
+ if(!low.length)addLine(stockList,"No low-stock items","Stock looks okay");
+ else low.slice(0,10).forEach(p=>addLine(stockList,p.name,Number(p.stock||0)===0?"OUT OF STOCK":"Stock: "+p.stock));
+ host.textContent=(orders.length===500?"Showing latest 500 orders for today. ":"")+"Paid collection is based only on payment_status=paid. Pending amounts are not counted as collected. Low-stock threshold: "+lowLimit+" units. Refresh to update.";
+}
 async function loadShopData(){
   const nextShop=shops.find(s=>s.id===$("shopSelect").value)||shops[0];if(!nextShop)return;
   if(currentShop?.id!==nextShop.id)selectedHotelBookingRequestId=null;
@@ -1529,7 +1577,7 @@ async function loadShopData(){
   if(!canManage&&!trialActive)say("subscriptionMessage",currentTrial?"Your one-time free trial has already been used. Choose a paid plan to reactivate.":"Start your free 7-day trial to unlock products, stock and orders.");
   await subscribeShopOrders();
   await Promise.all([loadCategories(),loadProducts(),loadOrders()]);
-  await loadGrowthInsights();await loadFinancialSummary();
+  await loadGrowthInsights();await loadFinancialSummary();await loadDailyControlCenter();
   await loadAdvancedAlerts();
  }
  async function loadPlans(){
