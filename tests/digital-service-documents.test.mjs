@@ -10,40 +10,40 @@ const workspace = readFileSync("shopkeeper.html", "utf8");
 const publicRequest = readFileSync("digital-service-request.html", "utf8");
 
 test("Digital Seva document bucket is private and tightly bounded", () => {
-  assert.match(migration, /'digital-service-documents',[\\s\\S]*?false,[\\s\\S]*?10485760/);
-  assert.match(migration, /array\\['application\\/pdf','image\\/jpeg','image\\/png'\\]/);
-  assert.match(migration, /public\\.digital_service_documents[\\s\\S]*?enable row level security/i);
+  assert.match(migration, /'digital-service-documents',[\s\S]*?false,[\s\S]*?10485760/);
+  assert.match(migration, /array\['application\/pdf','image\/jpeg','image\/png'\]/);
+  assert.match(migration, /public\.digital_service_documents[\s\S]*?enable row level security/i);
 });
 
 test("document metadata writes require the active owning shopkeeper and matching case", () => {
-  assert.match(migration, /uploaded_by = auth\\.uid\\(\\)/);
-  assert.match(migration, /private\\.is_active_subscribed_shop\\(shop_id\\)/);
-  assert.match(migration, /a\\.shop_id = digital_service_documents\\.shop_id/);
-  assert.match(migration, /private\\.is_digital_service_document_owner\\(shop_id\\)/);
-  assert.match(migration, /grant select, insert on public\\.digital_service_documents to authenticated/i);
+  assert.match(migration, /uploaded_by = auth\.uid\(\)/);
+  assert.match(migration, /private\.is_active_subscribed_shop\(shop_id\)/);
+  assert.match(migration, /a\.shop_id = digital_service_documents\.shop_id/);
+  assert.match(migration, /private\.is_digital_service_document_owner\(shop_id\)/);
+  assert.match(migration, /grant select, insert on public\.digital_service_documents to authenticated/i);
   assert.doesNotMatch(migration, /grant[^;]*delete[^;]*digital_service_documents/i);
-  assert.match(migration, /public\\.delete_digital_service_document[\\s\\S]*?security invoker/i);
-  assert.match(migration, /application_id uuid not null references public\\.digital_service_applications\\(id\\) on delete restrict/);
+  assert.match(migration, /public\.delete_digital_service_document[\s\S]*?security invoker/i);
+  assert.match(migration, /application_id uuid not null references public\.digital_service_applications\(id\) on delete restrict/);
 });
 
 test("Storage reads, uploads and deletes are bucket- and tenant-scoped", () => {
-  assert.match(migration, /digital_service_documents_storage_read[\\s\\S]*?bucket_id = 'digital-service-documents'/);
-  assert.match(migration, /digital_service_documents_storage_upload[\\s\\S]*?private\\.is_active_subscribed_shop\\(s\\.id\\)/);
-  assert.match(migration, /digital_service_documents_storage_delete[\\s\\S]*?private\\.is_digital_service_document_owner\\(s\\.id\\)/);
+  assert.match(migration, /digital_service_documents_storage_read[\s\S]*?bucket_id = 'digital-service-documents'/);
+  assert.match(migration, /digital_service_documents_storage_upload[\s\S]*?private\.is_active_subscribed_shop\(s\.id\)/);
+  assert.match(migration, /digital_service_documents_storage_delete[\s\S]*?private\.is_digital_service_document_owner\(s\.id\)/);
   assert.match(migration, /public = false/);
 });
 
 test("shopkeeper uploads validate size, MIME and file signature and use short-lived downloads", () => {
-  assert.match(workspace, /file\\.size>10485760/);
-  assert.match(workspace, /application\\/pdf","image\\/jpeg","image\\/png/);
+  assert.match(workspace, /file\.size>10485760/);
+  assert.match(workspace, /application\/pdf","image\/jpeg","image\/png/);
   assert.match(workspace, /hasAllowedDigitalDocumentSignature/);
-  assert.match(workspace, /createSignedUrl\\(doc\\.object_path,60/);
-  assert.match(workspace, /\\.remove\\(\\[doc\\.object_path\\]\\)/);
-  assert.match(workspace, /db\\.rpc\\("delete_digital_service_document"/);
-  assert.doesNotMatch(workspace, /from\\("digital_service_documents"\\)\\.delete\\(\\)/);
+  assert.match(workspace, /createSignedUrl\(doc\.object_path,60/);
+  assert.match(workspace, /\.remove\(\[doc\.object_path\]\)/);
+  assert.match(workspace, /db\.rpc\("delete_digital_service_document"/);
+  assert.doesNotMatch(workspace, /from\("digital_service_documents"\)\.delete\(\)/);
 });
 
 test("public Digital Seva request form remains text-only", () => {
   assert.doesNotMatch(publicRequest, /type=["']file["']/i);
-  assert.match(publicRequest, /Do not enter Aadhaar\\/PAN numbers, passwords, OTPs/);
+  assert.match(publicRequest, /Do not enter Aadhaar\/PAN numbers, passwords, OTPs/);
 });
