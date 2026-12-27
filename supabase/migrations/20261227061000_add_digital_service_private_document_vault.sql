@@ -50,7 +50,7 @@ create table if not exists public.digital_service_documents (
     split_part(object_path, '/', 1) = shop_id::text
     and split_part(object_path, '/', 2) = application_id::text
     and array_length(string_to_array(object_path, '/'), 1) = 3
-    and split_part(object_path, '/', 3) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(pdf|jpg|jpeg|png)$'
+    and split_part(object_path, '/', 3) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(pdf|jpg|jpeg|png)$'
   ),
   constraint digital_service_documents_file_name_check check (
     position('/' in file_name) = 0 and position(chr(92) in file_name) = 0
