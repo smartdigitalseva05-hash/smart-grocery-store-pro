@@ -982,3 +982,10 @@ Executed inside explicit transactions using `SET LOCAL ROLE` and synthetic JWT s
 - Performance Advisor reports unused indexes; do not drop them without workload evidence.
 - Real browser acceptance testing for all 11 categories, live Razorpay signed-webhook tests, and recovery/backup restore tests remain open. No physical browser/device tests are claimed.
 - `index.html` was not modified in this work.
+
+### Hotel payment endpoint deployment — 2026-12-27
+- Deployed the latest `main` sources with per-booking rate-limit guards to production Supabase.
+- `hotel-payment-checkout` is ACTIVE at version 5; `hotel-payment-verify` is ACTIVE at version 2. Both retain `verify_jwt=false` because their handlers explicitly use the Supabase server auth wrapper with `auth: none` and are designed for the public booking/payment callback flow; sensitive payment state is checked server-side using Razorpay HMAC plus a live Razorpay payment lookup.
+- Re-read both deployed function bundles and confirmed each calls `private.consume_payment_endpoint_rate_limit` with the expected action (checkout/verify).
+- Database remained unchanged: 197 applied migrations; zero pending and zero verified hotel payment records; zero new rate-limit events from this deployment. No test payment was created or collected.
+- Live captured/failed/dismissed/duplicate-webhook browser acceptance remains pending. No real payment test was run.
