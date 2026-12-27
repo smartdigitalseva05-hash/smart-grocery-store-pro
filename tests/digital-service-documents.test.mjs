@@ -13,6 +13,8 @@ test("Digital Seva document bucket is private and tightly bounded", () => {
   assert.match(migration, /'digital-service-documents',[\s\S]*?false,[\s\S]*?10485760/);
   assert.match(migration, /array\['application\/pdf','image\/jpeg','image\/png'\]/);
   assert.match(migration, /public\.digital_service_documents[\s\S]*?enable row level security/i);
+  assert.match(migration, /digital_service_documents_mime_extension_check/);
+  assert.match(migration, /length\(btrim\(file_name\)\) between 1 and 180/);
 });
 
 test("document metadata writes require the active owning shopkeeper and matching case", () => {
@@ -38,6 +40,7 @@ test("owner helper enforces the authenticated shopkeeper's own active account", 
 test("Storage reads, uploads and deletes are bucket- and tenant-scoped", () => {
   assert.match(migration, /digital_service_documents_storage_read[\s\S]*?bucket_id = 'digital-service-documents'/);
   assert.match(migration, /digital_service_documents_storage_upload[\s\S]*?private\.is_active_subscribed_shop\(s\.id\)/);
+  assert.match(migration, /d\.object_path = objects\.name[\s\S]*?d\.uploaded_by = auth\.uid\(\)/);
   assert.match(migration, /digital_service_documents_storage_delete[\s\S]*?private\.is_digital_service_document_owner\(s\.id\)/);
   assert.match(migration, /public = false/);
 });
