@@ -126,3 +126,15 @@ See [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) for verified deployment status, p
 - Current production catalog check: 54 public tables, all 54 with RLS enabled; 197 migrations applied and 197 exact-version SQL source files are tracked in GitHub (zero missing/extra after PR #9). Security Advisor reports one warning: leaked-password protection is disabled and is plan-gated on the current Free tier. Performance Advisor reports unused-index notices; do not remove indexes without workload evidence.
 - Production has one inactive Grocery shop because its one-time trial is expired; there are no active paid subscriptions or verified payments. One payment remains pending/unverified. Never manually activate the shop or mark that payment successful.
 - Hotel payment endpoints are deployed, but live captured/failed/dismissed/duplicate-webhook tests remain open. The latest rate-limit hardening is in repository source and CI, not yet deployed to the production hotel endpoints.
+
+ 
+## Digital Seva private document vault — review pending
+
+A shopkeeper-only private attachment vault is implemented on the feature branch, not yet deployed:
+- Private Supabase Storage bucket; PDF/JPG/PNG only, maximum 10 MB per file.
+- Attachments are linked to a Digital Seva application and shop; RLS and Storage policies enforce shop ownership.
+- Upload requires an active subscribed shopkeeper account. Reads and deletion remain available to the owning shopkeeper after subscription expiry so records can be retrieved or removed.
+- Downloads use 60-second signed URLs; the dashboard supports deletion.
+- The public customer request form remains text-only. Upload only the minimum documents needed after applicant consent; never upload OTPs, passwords, PINs or bank login details. Prefer masked identity documents where accepted and delete attachments when no longer required.
+
+**Not production-ready yet:** migration and UI are in PR review; tenant-isolation/API tests and authenticated browser acceptance remain required before applying the migration to production or accepting real documents.
