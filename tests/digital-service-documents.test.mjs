@@ -65,10 +65,10 @@ test("public Digital Seva request form remains text-only", () => {
 });
 
 test("migration is a single clean idempotent definition with no appended fragments", () => {
-  assert.equal((migration.match(/create table if not exists public\\.digital_service_documents/gi) || []).length, 1);
-  assert.equal((migration.match(/create or replace function private\\.is_digital_service_document_owner/gi) || []).length, 1);
-  assert.equal((migration.match(/create or replace function private\\.delete_digital_service_document/gi) || []).length, 1);
+  assert.equal(migration.split("create table if not exists public.digital_service_documents").length - 1, 1);
+  assert.equal(migration.split("create or replace function private.is_digital_service_document_owner").length - 1, 1);
+  assert.equal(migration.split("create or replace function private.delete_digital_service_document").length - 1, 1);
   assert.equal((migration.match(/create policy digital_service_documents_/gi) || []).length, 5);
-  assert.doesNotMatch(migration, /^\\s*\\)\\s*or\\s*\\(/m);
-  assert.match(migration, /comment on table public\\.digital_service_documents is[\\s\\S]*?;\\s*$/);
+  assert.doesNotMatch(migration, /^\s*\)\s*or\s*\(/m);
+  assert.match(migration, /comment on table public\.digital_service_documents is[\s\S]*?;\s*$/);
 });
