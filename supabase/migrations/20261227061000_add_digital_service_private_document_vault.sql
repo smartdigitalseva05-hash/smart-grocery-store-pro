@@ -82,7 +82,7 @@ with check (
     select 1
     from public.digital_service_applications a
     where a.id = application_id
-      and a.shop_id = shop_id
+      and a.shop_id = digital_service_documents.shop_id
   )
 );
 
