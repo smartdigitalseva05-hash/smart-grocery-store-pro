@@ -176,6 +176,7 @@ a{color:#1d4ed8}
  let ownerMfaFactorId=null, ownerMfaMode=null, checkingOwnerSession=false, ownerAuditChannel=null;
  const money = n => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number(n||0));
  function message(id,text,error=false){$(id).textContent=text;$(id).classList.toggle("error",error)}
+ function shopStatusErrorText(error){const detail=String(error?.message||"");if(error?.code==="55000"||/activation requires a verified successful active subscription/i.test(detail))return "This shop cannot be activated yet. First verify a successful payment and make sure its subscription is active and unexpired. No shop status was changed.";return detail||"Shop status could not be updated. Please retry."}
  function makeShopkeeperAppButton(shop){
    const button=document.createElement("button");
    button.type="button";
@@ -338,7 +339,7 @@ a{color:#1d4ed8}
          if(!window.confirm(confirmText)) return;
          btn.disabled=true;message("shopsMessage","Updating "+(shop.name||"shop")+"…");
          const {error:rpcError}=await client.rpc("owner_set_shop_status",{p_shop_id:shop.id,p_status:choice.status});
-         if(rpcError){message("shopsMessage",rpcError.message,true);btn.disabled=false;return}
+         if(rpcError){message("shopsMessage",shopStatusErrorText(rpcError),true);btn.disabled=false;return}
          await Promise.all([loadShops(),loadSummary()]);
        });
        actions.append(btn);
@@ -467,7 +468,7 @@ a{color:#1d4ed8}
      for(const choice of [{status:"active",label:"Activate",cls:"safe"},{status:"inactive",label:"Set inactive",cls:"secondary"},{status:"suspended",label:"Suspend",cls:"danger"}]){
        if(shop.status===choice.status&&shop.is_active===(choice.status==="active"))continue;
        const btn=document.createElement("button");btn.type="button";btn.className=choice.cls;btn.textContent=choice.label;
-       btn.addEventListener("click",async()=>{const prompt=choice.status==="active"?"Activate this store? A verified, successful, unexpired subscription is required.":choice.status==="suspended"?"Suspend this store?":"Set this store inactive?";if(!confirm(prompt))return;btn.disabled=true;const {error}=await client.rpc("owner_set_shop_status",{p_shop_id:shop.id,p_status:choice.status});if(error){message("businessWebsitesMessage",error.message,true);btn.disabled=false;return}await Promise.all([loadBusinessWebsites(),loadShops(),loadSummary()])});actions.append(btn);
+       btn.addEventListener("click",async()=>{const prompt=choice.status==="active"?"Activate this store? A verified, successful, unexpired subscription is required.":choice.status==="suspended"?"Suspend this store?":"Set this store inactive?";if(!confirm(prompt))return;btn.disabled=true;const {error}=await client.rpc("owner_set_shop_status",{p_shop_id:shop.id,p_status:choice.status});if(error){message("businessWebsitesMessage",shopStatusErrorText(error),true);btn.disabled=false;return}await Promise.all([loadBusinessWebsites(),loadShops(),loadSummary()])});actions.append(btn);
      }
      actions.append(makeShopkeeperAppButton(shop));
      card.append(actions);list.append(card);
