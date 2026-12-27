@@ -157,3 +157,12 @@ These items are not represented as completed:
 - GitHub Actions run 42581881283: static project validation, hotel payment Deno type-check, reachable-history secret scan, static page/category checks and payment helper tests succeeded. Runs 42581881306 and 42581880711: custom deployment and GitHub Pages build/deployment succeeded.
 - Security Advisor: one warning remains, leaked-password protection disabled; this setting is plan-gated on the current Free tier. Performance Advisor reports unused indexes; no index was dropped.
 - Launch remains blocked on real Razorpay Test Mode acceptance (including existing pending-payment reconciliation), production hotel endpoint rate-limit deployment/review, fresh Super Admin MFA login and sensitive-action tests, all-11-category real-account browser acceptance, and backup/recovery restore evidence. Do not manually activate the expired shop or mark any payment successful.
+
+
+## Digital Seva private document vault — pending deployment
+
+- [ ] Review migration `20261227061000_add_digital_service_private_document_vault.sql` and apply only after tenant-isolation review.
+- [ ] Verify private bucket configuration, authenticated shopkeeper-only upload, cross-shop denial, expired-subscription read/delete, and anonymous denial.
+- [ ] Test PDF/JPG/PNG allowlist, file-signature checks, 10 MB limit, short-lived signed downloads, and deletion.
+- [ ] Complete real-account browser tests before accepting any applicant documents.
+- Public customer request form remains text-only; do not collect OTPs, passwords, PINs or bank login details. Upload minimum necessary documents only with applicant consent and delete them when no longer required.
