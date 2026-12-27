@@ -1118,6 +1118,7 @@ async function loadDigitalApplications(){
   const vault=document.createElement("section");vault.className="product";vault.style.marginTop="10px";
   const vaultTitle=document.createElement("div");vaultTitle.className="product-title";vaultTitle.textContent="🔒 Private case documents";
   const vaultHint=document.createElement("div");vaultHint.className="sub";vaultHint.textContent="PDF, JPG or PNG · up to 10 MB each · private to this shop.";
+  const consentLabel=document.createElement("label");consentLabel.className="field";const consentBox=document.createElement("input");consentBox.type="checkbox";consentLabel.append(consentBox,document.createTextNode(" I confirm the applicant has given consent to store this document for this service."));
   const fileLabel=document.createElement("label");fileLabel.className="field";fileLabel.textContent="Choose a document";
   const fileInput=document.createElement("input");fileInput.type="file";fileInput.accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";fileLabel.append(fileInput);
   const upload=document.createElement("button");upload.type="button";upload.className="secondary";upload.textContent="Upload private document";upload.disabled=!canManageProducts();
@@ -1125,6 +1126,7 @@ async function loadDigitalApplications(){
   upload.addEventListener("click",async()=>{
    const file=fileInput.files?.[0],shopId=currentShop?.id;
    if(!file){say("digitalSevaMessage","Choose a PDF, JPG or PNG document first.",true);return}
+   if(!consentBox.checked){say("digitalSevaMessage","Confirm applicant consent before uploading this document.",true);return}
    if(!shopId||shopId!==currentShop?.id||!canManageProducts()){say("digitalSevaMessage","An active subscribed shopkeeper account is required to upload.",true);return}
    if(!["application/pdf","image/jpeg","image/png"].includes(file.type)||file.size<1||file.size>10485760){say("digitalSevaMessage","Only PDF, JPG or PNG files up to 10 MB are allowed.",true);return}
    upload.disabled=true;
@@ -1134,7 +1136,7 @@ async function loadDigitalApplications(){
    const path=shopId+"/"+app.id+"/"+digitalDocumentUuid()+"."+ext;
    const safeName=file.name.normalize("NFKC").replace(/[\\/\u0000-\u001F\u007F]/g,"_").trim().slice(0,180)||("document."+ext);
    const documentId=digitalDocumentUuid();
-   const {error:metaError}=await db.from("digital_service_documents").insert({shop_id:shopId,id:documentId,application_id:app.id,uploaded_by:currentUser.id,object_path:path,file_name:safeName,mime_type:file.type,file_size:file.size});
+   const {error:metaError}=await db.from("digital_service_documents").insert({shop_id:shopId,id:documentId,application_id:app.id,uploaded_by:currentUser.id,consent_confirmed_by:currentUser.id,object_path:path,file_name:safeName,mime_type:file.type,file_size:file.size});
    if(metaError){say("digitalSevaMessage","Document record could not be created: "+metaError.message,true);upload.disabled=false;return}
    if(currentShop?.id!==shopId){await db.rpc("delete_digital_service_document",{p_document_id:documentId});say("digitalSevaMessage","Shop selection changed; upload was cancelled.",true);upload.disabled=false;return}
    say("digitalSevaMessage","Uploading to private storage…");
@@ -1151,7 +1153,7 @@ async function loadDigitalApplications(){
    }
    fileInput.value="";say("digitalSevaMessage","Private document uploaded.");await loadDigitalServiceDocuments(app,documentList);upload.disabled=!canManageProducts();
   });
-  vault.append(vaultTitle,vaultHint,fileLabel,upload,documentList);card.append(vault);
+  vault.append(vaultTitle,vaultHint,consentLabel,fileLabel,upload,documentList);card.append(vault);
   loadDigitalServiceDocuments(app,documentList);
   const controls=document.createElement("div");controls.className="product-actions";const status=document.createElement("select");const transitions={submitted:["submitted","under_review","rejected","cancelled"],under_review:["under_review","approved","rejected","completed","cancelled"],approved:["approved","completed","cancelled"],rejected:["rejected"],completed:["completed"],cancelled:["cancelled"]};(transitions[app.application_status]||[app.application_status]).forEach(v=>status.add(new Option(v.replace("_"," ").toUpperCase(),v)));status.value=app.application_status;status.disabled=!canManageProducts();status.addEventListener("change",async()=>{status.disabled=true;const {error:updateError}=await db.from("digital_service_applications").update({application_status:status.value,updated_at:new Date().toISOString()}).eq("id",app.id).eq("shop_id",currentShop.id);if(updateError){say("digitalSevaMessage","Status update failed: "+updateError.message,true);status.value=app.application_status}else{app.application_status=status.value;pill.textContent=status.value.replace("_"," ");say("digitalSevaMessage","Application DS-"+app.application_number+" updated.")}status.disabled=!canManageProducts()});
   const payment=document.createElement("button");payment.type="button";payment.className="secondary";payment.textContent="Update payment";payment.disabled=!canManageProducts();payment.addEventListener("click",async()=>{const amount=window.prompt("Total service fee (₹):",String(app.service_fee));if(amount===null)return;const paid=window.prompt("Amount received so far (₹):",String(app.amount_paid));if(paid===null)return;const feeValue=Number(amount),paidValue=Number(paid);if(!Number.isFinite(feeValue)||feeValue<0||!Number.isFinite(paidValue)||paidValue<0||paidValue>feeValue){say("digitalSevaMessage","Payment amounts must be valid and paid cannot exceed the fee.",true);return}payment.disabled=true;const {error:updateError}=await db.from("digital_service_applications").update({service_fee:feeValue,amount_paid:paidValue,updated_at:new Date().toISOString()}).eq("id",app.id).eq("shop_id",currentShop.id);if(updateError){say("digitalSevaMessage","Payment update failed: "+updateError.message,true);payment.disabled=false;return}await loadDigitalApplications()});
