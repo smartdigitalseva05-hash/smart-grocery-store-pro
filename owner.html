@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><title>Smart Business Pro · Super Admin</title>
+<meta name="theme-color" content="#f4f7fb"><title>Smart Business Pro · Super Admin</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--line:#26364d;--muted:#9fb0c5;--text:#f4f7fb;--accent:#7dd3fc;--bad:#fca5a5}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#19314c 0,transparent 34%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -45,6 +45,35 @@ button{border:0;border-radius:11px;padding:12px 16px;background:#38bdf8;color:#0
 .owner-workspace-inner{margin-top:0}
 #ownerUnifiedWorkspace{scroll-margin-top:14px}
 @media(max-width:520px){.owner-workspace-tabs{margin-left:-3px;margin-right:-3px}.owner-workspace-tab{padding:10px 11px;font-size:13px}}
+
+/* Accessible light theme — default workspace appearance */
+:root{color-scheme:light;--bg:#f4f7fb;--panel:#fff;--line:#d8e1ec;--muted:#52627a;--text:#172033;--accent:#2563eb;--bad:#b42318}
+body{background:#f4f7fb!important;color:#172033!important}
+.panel,.shop-card,.metric,.product,.order,.quick-find-box{background:#fff!important;color:#172033!important;border-color:#d8e1ec!important;box-shadow:0 8px 24px #1720330d}
+.metric span,.sub,.muted,.field,.notice,.pill,.foot{color:#52627a}
+input,select,textarea,.quick-find-input{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important}
+input::placeholder,.quick-find-input::placeholder{color:#64748b}
+button{background:#2563eb;color:#fff}
+button.secondary,.shop-actions .secondary,.owner-workspace-tab{background:#eaf1fb!important;color:#1e3a5f!important;border:1px solid #cbd8e8}
+button.secondary:hover,.owner-workspace-tab:hover{background:#dbeafe!important}
+.shop-actions .safe{background:#dcfce7!important;color:#166534!important}
+.shop-actions .danger{background:#fee2e2!important;color:#991b1b!important}
+.pill{background:#f8fafc}
+.quick-find-overlay{background:#17203380}
+.quick-find-box{background:#fff!important}
+.quick-find-head{border-color:#d8e1ec}
+.quick-find-input{background:#f8fafc!important}
+.quick-find-hint,.quick-find-result small{color:#52627a!important}
+.quick-find-result{background:#f8fafc!important;color:#172033!important}
+.quick-find-result:hover,.quick-find-result:focus{background:#eaf1fb!important;border-color:#93b4e8}
+.quick-find-close{background:#eaf1fb!important;color:#172033!important}
+.quick-find-empty{color:#52627a}
+.owner-workspace-tabs{background:#ffffffed!important;border-color:#d8e1ec!important}
+.owner-workspace-tab.active,.owner-workspace-tab[aria-selected="true"]{background:#dbeafe!important;color:#1d4ed8!important;border-color:#60a5fa!important}
+.owner-workspace-tab.is-pinned{background:#fef3c7!important;color:#92400e!important;border-color:#f59e0b!important}
+a{color:#1d4ed8}
+.quick-find-open{background:#1d4ed8!important;color:#fff!important}
+
 </style>
 </head>
 <body>
