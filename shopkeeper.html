@@ -505,6 +505,7 @@ a{color:#1d4ed8}
  <div class="row"><div><h1>Digital Seva · Application Tracking</h1><p class="muted">Register customer requests, maintain document checklists, track progress and record service fees.</p></div><span class="pill">Service desk</span></div>
  <div class="product"><h2>Customer application request link</h2><p class="sub">Share this page with applicants. It collects service requests only; do not ask customers to enter identity numbers, passwords or OTPs in the form.</p><div class="formgrid"><label class="field">Public request link<input id="digitalServicePublicUrl" type="url" readonly></label><div class="actions" style="align-items:end"><button id="digitalServicePublicCopy" type="button" class="secondary">Copy request link</button></div></div></div>
 
+ <div class="notice" role="note">Private case-file vault: upload only the minimum documents needed for this service after the applicant gives consent. Never upload OTPs, passwords, PINs or bank login details. Prefer masked identity documents where accepted, and delete attachments when no longer required. Only the shop's authorized account can access these files.</div>
  <form id="digitalApplicationForm">
   <div class="formgrid">
    <label class="field">Service name<input id="digitalServiceName" maxlength="120" required placeholder="Income Certificate / ROR / PAN"></label>
@@ -1086,6 +1087,49 @@ async function loadRepairWarranties(){
   const actions=document.createElement("div");actions.className="formgrid";const status=document.createElement("select");["active","claimed","expired","void"].forEach(v=>status.add(new Option(v.toUpperCase(),v)));status.value=w.status;status.disabled=!canManageProducts();const claim=document.createElement("textarea");claim.rows=2;claim.maxLength=1000;claim.placeholder="Claim details / resolution notes";claim.value=w.claim_notes||"";claim.disabled=!canManageProducts();const save=document.createElement("button");save.type="button";save.textContent="Save claim/status";save.disabled=!canManageProducts();save.addEventListener("click",async()=>{save.disabled=true;const {error}=await db.from("repair_warranty_records").update({status:status.value,claim_notes:claim.value.trim()||null,resolved_at:status.value==="expired"||status.value==="void"?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",w.id).eq("shop_id",currentShop.id);if(error){say("repairWarrantyMessage","Warranty update failed: "+error.message,true);save.disabled=!canManageProducts();return}say("repairWarrantyMessage","Warranty updated.");await loadRepairWarranties()});actions.append(status,claim,save);card.append(actions);list.append(card)});
  say("repairWarrantyMessage",(warranties.data||[]).length+" warranty record(s) shown.");
 }
+async function loadDigitalServiceDocuments(app,container){
+ const shopId=currentShop?.id;
+ if(!shopId||!container)return;
+ container.replaceChildren();
+ const {data,error}=await db.from("digital_service_documents").select("id,file_name,mime_type,file_size,object_path,created_at").eq("shop_id",shopId).eq("application_id",app.id).order("created_at",{ascending:false}).limit(30);
+ if(error){const msg=document.createElement("div");msg.className="notice error";msg.textContent="Private document list unavailable: "+error.message;container.append(msg);return}
+ if(!data?.length){const empty=document.createElement("div");empty.className="sub";empty.textContent="No private documents attached.";container.append(empty);return}
+ data.forEach(doc=>{
+  const row=document.createElement("div");row.className="product";row.style.display="flex";row.style.justifyContent="space-between";row.style.alignItems="center";row.style.gap="10px";row.style.flexWrap="wrap";
+  const info=document.createElement("div");info.className="sub";info.textContent=doc.file_name+" · "+(Number(doc.file_size)/1024).toFixed(0)+" KB · "+new Date(doc.created_at).toLocaleDateString();
+  const actions=document.createElement("div");actions.className="product-actions";
+  const download=document.createElement("button");download.type="button";download.className="secondary";download.textContent="Download";download.addEventListener("click",async()=>{
+   download.disabled=true;
+   const {data:signed,error:signedError}=await db.storage.from("digital-service-documents").createSignedUrl(doc.object_path,60,{download:doc.file_name});
+   download.disabled=false;
+   if(signedError||!signed?.signedUrl){say("digitalSevaMessage","Could not create a secure download link: "+(signedError?.message||"unknown error"),true);return}
+   const link=document.createElement("a");link.href=signed.signedUrl;link.download=doc.file_name;link.target="_blank";link.rel="noopener noreferrer";link.click();
+  });
+  const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Delete";remove.disabled=!canManageProducts();remove.addEventListener("click",async()=>{
+   if(!window.confirm("Permanently delete this private attachment?"))return;
+   remove.disabled=true;
+   const {error:storageError}=await db.storage.from("digital-service-documents").remove([doc.object_path]);
+   if(storageError){say("digitalSevaMessage","File could not be deleted from private storage: "+storageError.message,true);remove.disabled=false;return}
+   const {error:rowError}=await db.rpc("delete_digital_service_document",{p_document_id:doc.id});
+   if(rowError){say("digitalSevaMessage","The file was removed, but its private record needs cleanup: "+rowError.message,true);await loadDigitalServiceDocuments(app,container);return}
+   say("digitalSevaMessage","Private attachment deleted.");await loadDigitalServiceDocuments(app,container);
+  });
+  actions.append(download,remove);row.append(info,actions);container.append(row);
+ });
+}
+function digitalDocumentUuid(){
+ if(crypto.randomUUID)return crypto.randomUUID();
+ const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+ const h=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+ return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
+}
+function hasAllowedDigitalDocumentSignature(file,bytes){
+ if(file.type==="application/pdf")return String.fromCharCode(...bytes.slice(0,5))==="%PDF-";
+ if(file.type==="image/jpeg")return bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+ if(file.type==="image/png")return bytes.length>=8&&[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v);
+ return false;
+}
+
 async function loadDigitalApplications(){
  const panel=$("digitalSevaPanel"),list=$("digitalApplicationList");if(!panel||!list)return;
  const active=!!currentShop;panel.classList.toggle("hidden",!active);if(!active)return;
@@ -1102,6 +1146,46 @@ async function loadDigitalApplications(){
   const fee=document.createElement("div");fee.className="sub";const balance=Math.max(0,Number(app.service_fee)-Number(app.amount_paid));fee.textContent="Fee "+money(app.service_fee)+" · Paid "+money(app.amount_paid)+" · Balance "+money(balance)+(app.receipt_number?" · Receipt "+app.receipt_number:"");card.append(fee);
   if(app.document_checklist){const docs=document.createElement("div");docs.className="sub";docs.textContent="Documents: "+app.document_checklist;card.append(docs)}
   if(app.notes){const note=document.createElement("div");note.className="sub";note.textContent="Notes: "+app.notes;card.append(note)}
+  const vault=document.createElement("section");vault.className="product";vault.style.marginTop="10px";
+  const vaultTitle=document.createElement("div");vaultTitle.className="product-title";vaultTitle.textContent="🔒 Private case documents";
+  const vaultHint=document.createElement("div");vaultHint.className="sub";vaultHint.textContent="PDF, JPG or PNG · up to 10 MB each · private to this shop.";
+  const consentLabel=document.createElement("label");consentLabel.className="field";const consentBox=document.createElement("input");consentBox.type="checkbox";consentLabel.append(consentBox,document.createTextNode(" I confirm the applicant has given consent to store this document for this service."));
+  const fileLabel=document.createElement("label");fileLabel.className="field";fileLabel.textContent="Choose a document";
+  const fileInput=document.createElement("input");fileInput.type="file";fileInput.accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";fileLabel.append(fileInput);
+  const upload=document.createElement("button");upload.type="button";upload.className="secondary";upload.textContent="Upload private document";upload.disabled=!canManageProducts();
+  const documentList=document.createElement("div");documentList.className="products";
+  upload.addEventListener("click",async()=>{
+   const file=fileInput.files?.[0],shopId=currentShop?.id;
+   if(!file){say("digitalSevaMessage","Choose a PDF, JPG or PNG document first.",true);return}
+   if(!consentBox.checked){say("digitalSevaMessage","Confirm applicant consent before uploading this document.",true);return}
+   if(!shopId||shopId!==currentShop?.id||!canManageProducts()){say("digitalSevaMessage","An active subscribed shopkeeper account is required to upload.",true);return}
+   if(!["application/pdf","image/jpeg","image/png"].includes(file.type)||file.size<1||file.size>10485760){say("digitalSevaMessage","Only PDF, JPG or PNG files up to 10 MB are allowed.",true);return}
+   upload.disabled=true;
+   const bytes=new Uint8Array(await file.slice(0,8).arrayBuffer());
+   if(!hasAllowedDigitalDocumentSignature(file,bytes)){say("digitalSevaMessage","The file content does not match its selected document type.",true);upload.disabled=false;return}
+   const ext=file.type==="application/pdf"?"pdf":file.type==="image/jpeg"?"jpg":"png";
+   const path=shopId+"/"+app.id+"/"+digitalDocumentUuid()+"."+ext;
+   const safeName=file.name.normalize("NFKC").replace(/[\\/\u0000-\u001F\u007F]/g,"_").trim().slice(0,180)||("document."+ext);
+   const documentId=digitalDocumentUuid();
+   const {error:metaError}=await db.from("digital_service_documents").insert({shop_id:shopId,id:documentId,application_id:app.id,uploaded_by:currentUser.id,consent_confirmed_by:currentUser.id,object_path:path,file_name:safeName,mime_type:file.type,file_size:file.size});
+   if(metaError){say("digitalSevaMessage","Document record could not be created: "+metaError.message,true);upload.disabled=false;return}
+   if(currentShop?.id!==shopId){await db.rpc("delete_digital_service_document",{p_document_id:documentId});say("digitalSevaMessage","Shop selection changed; upload was cancelled.",true);upload.disabled=false;return}
+   say("digitalSevaMessage","Uploading to private storage…");
+   const {error:uploadError}=await db.storage.from("digital-service-documents").upload(path,file,{cacheControl:"0",contentType:file.type,upsert:false});
+   if(uploadError){
+    await db.storage.from("digital-service-documents").remove([path]);
+    const {error:cleanupError}=await db.rpc("delete_digital_service_document",{p_document_id:documentId});
+    say("digitalSevaMessage","Private upload failed: "+uploadError.message+(cleanupError?"; cleanup needs retry: "+cleanupError.message:""),true);upload.disabled=false;return
+   }
+   if(currentShop?.id!==shopId){
+    await db.storage.from("digital-service-documents").remove([path]);
+    const {error:cleanupError}=await db.rpc("delete_digital_service_document",{p_document_id:documentId});
+    say("digitalSevaMessage","Shop selection changed; upload was cancelled."+(cleanupError?" Cleanup needs retry: "+cleanupError.message:""),true);upload.disabled=false;return
+   }
+   fileInput.value="";say("digitalSevaMessage","Private document uploaded.");await loadDigitalServiceDocuments(app,documentList);upload.disabled=!canManageProducts();
+  });
+  vault.append(vaultTitle,vaultHint,consentLabel,fileLabel,upload,documentList);card.append(vault);
+  loadDigitalServiceDocuments(app,documentList);
   const controls=document.createElement("div");controls.className="product-actions";const status=document.createElement("select");const transitions={submitted:["submitted","under_review","rejected","cancelled"],under_review:["under_review","approved","rejected","completed","cancelled"],approved:["approved","completed","cancelled"],rejected:["rejected"],completed:["completed"],cancelled:["cancelled"]};(transitions[app.application_status]||[app.application_status]).forEach(v=>status.add(new Option(v.replace("_"," ").toUpperCase(),v)));status.value=app.application_status;status.disabled=!canManageProducts();status.addEventListener("change",async()=>{status.disabled=true;const {error:updateError}=await db.from("digital_service_applications").update({application_status:status.value,updated_at:new Date().toISOString()}).eq("id",app.id).eq("shop_id",currentShop.id);if(updateError){say("digitalSevaMessage","Status update failed: "+updateError.message,true);status.value=app.application_status}else{app.application_status=status.value;pill.textContent=status.value.replace("_"," ");say("digitalSevaMessage","Application DS-"+app.application_number+" updated.")}status.disabled=!canManageProducts()});
   const payment=document.createElement("button");payment.type="button";payment.className="secondary";payment.textContent="Update payment";payment.disabled=!canManageProducts();payment.addEventListener("click",async()=>{const amount=window.prompt("Total service fee (₹):",String(app.service_fee));if(amount===null)return;const paid=window.prompt("Amount received so far (₹):",String(app.amount_paid));if(paid===null)return;const feeValue=Number(amount),paidValue=Number(paid);if(!Number.isFinite(feeValue)||feeValue<0||!Number.isFinite(paidValue)||paidValue<0||paidValue>feeValue){say("digitalSevaMessage","Payment amounts must be valid and paid cannot exceed the fee.",true);return}payment.disabled=true;const {error:updateError}=await db.from("digital_service_applications").update({service_fee:feeValue,amount_paid:paidValue,updated_at:new Date().toISOString()}).eq("id",app.id).eq("shop_id",currentShop.id);if(updateError){say("digitalSevaMessage","Payment update failed: "+updateError.message,true);payment.disabled=false;return}await loadDigitalApplications()});
   controls.append(status,payment);card.append(controls);list.append(card);

@@ -157,3 +157,30 @@ These items are not represented as completed:
 - GitHub Actions run 42581881283: static project validation, hotel payment Deno type-check, reachable-history secret scan, static page/category checks and payment helper tests succeeded. Runs 42581881306 and 42581880711: custom deployment and GitHub Pages build/deployment succeeded.
 - Security Advisor: one warning remains, leaked-password protection disabled; this setting is plan-gated on the current Free tier. Performance Advisor reports unused indexes; no index was dropped.
 - Launch remains blocked on real Razorpay Test Mode acceptance (including existing pending-payment reconciliation), production hotel endpoint rate-limit deployment/review, fresh Super Admin MFA login and sensitive-action tests, all-11-category real-account browser acceptance, and backup/recovery restore evidence. Do not manually activate the expired shop or mark any payment successful.
+
+
+## Digital Seva private document vault — pending deployment
+
+- [ ] Review migration `20261227061000_add_digital_service_private_document_vault.sql` and apply only after tenant-isolation review.
+- [ ] Verify private bucket configuration, authenticated shopkeeper-only upload, cross-shop denial, expired-subscription read/delete, and anonymous denial.
+- [ ] Test PDF/JPG/PNG allowlist, file-signature checks, 10 MB limit, short-lived signed downloads, and deletion.
+- [ ] Complete real-account browser tests before accepting any applicant documents.
+- Public customer request form remains text-only; do not collect OTPs, passwords, PINs or bank login details. Upload minimum necessary documents only with applicant consent and delete them when no longer required.
+
+
+## Production audit update — 2026-12-27
+
+### Verified
+- Owner and Shopkeeper light theme is merged to `main` and deployed. Static validation and both Pages deployment workflows succeeded on commit `2c107c4c`.
+- Production Supabase project is `ACTIVE_HEALTHY`; 54/54 public tables have RLS enabled; 197 migrations are applied; six Edge Functions are ACTIVE.
+- One active Super Admin profile has one verified MFA factor. This confirms factor enrollment, not a fresh browser login or every sensitive-action test.
+- Digital Seva vault migration was cleaned to one 220-line definition after review found duplicated/malformed SQL fragments. The corrected migration passed an explicit transaction/rollback dry run. Production remains unchanged: 197 migrations, no vault table and no vault bucket.
+- Feature-branch CI run `52111997634` passed after the migration repair and regression-test correction.
+
+### Still blocking launch
+- Security Advisor: leaked-password protection remains disabled (plan-gated on the current Free tier). Performance Advisor reports 56 unused indexes; do not remove them without evidence.
+- Production has one inactive shop, one product, zero orders, one `pending_payment` subscription and one pending/unverified payment. Do not activate the shop or mark payment successful without gateway verification.
+- Hotel payment checkout/verification deployed versions are 4/1. Latest per-booking rate-limit protections exist in repository source but still require reviewed production deployment and live endpoint tests.
+- Fresh Super Admin MFA login, sensitive-operation negative tests, all-11-category real-account browser acceptance, real Razorpay Test Mode captured/failed/dismissed/duplicate-webhook tests, and a verified backup/restore drill remain open.
+- Digital Seva vault remains Draft / not deployed. Two-tenant and anonymous API denial tests and authenticated upload/download/delete browser tests must pass before accepting any applicant documents.
+- No physical Android/device acceptance test is claimed.

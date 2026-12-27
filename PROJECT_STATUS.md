@@ -982,3 +982,27 @@ Executed inside explicit transactions using `SET LOCAL ROLE` and synthetic JWT s
 - Performance Advisor reports unused indexes; do not drop them without workload evidence.
 - Real browser acceptance testing for all 11 categories, live Razorpay signed-webhook tests, and recovery/backup restore tests remain open. No physical browser/device tests are claimed.
 - `index.html` was not modified in this work.
+
+
+## Execution update — 2026-12-27
+
+### Digital Seva private document vault — In Review (not deployed)
+- Added a private `digital-service-documents` Storage bucket migration with a 10 MB file cap and PDF/JPG/PNG allowlist.
+- Added shop-scoped document metadata with RLS; upload requires an active subscribed shopkeeper, while the owning shopkeeper retains read/delete access for retrieval and cleanup after expiry.
+- Added shopkeeper workspace upload, short-lived signed download links and deletion controls. The public customer request form remains text-only.
+- Added static regression tests for bucket privacy, tenant checks, allowed file types, signed downloads and the public form's no-file boundary.
+- Migration DDL passed a transaction-wrapped syntax dry run against the current database and was rolled back; no production schema, bucket, file or customer record was changed.
+- Remaining: apply only after review, execute two-tenant/anonymous API tests, verify real file upload/download/delete and complete authenticated browser acceptance. Do not accept real documents until these gates pass.
+- The customer storefront `index.html` remains untouched.
+
+
+### Live production audit and migration repair — 2026-12-27
+- Main branch commit `2c107c4c` added the accessible light theme to Owner and Shopkeeper workspaces. Static validation, custom Pages deployment, and GitHub Pages build/deployment all succeeded. Customer `index.html` remains unchanged.
+- Full review of the Digital Seva vault migration found duplicated SQL blocks and malformed appended fragments. Rebuilt it as one clean 220-line migration and added a regression test that rejects duplicate definitions and malformed trailing fragments.
+- Re-ran the complete corrected migration inside an explicit transaction and rolled it back successfully. A follow-up read-only query confirmed production remains at 197 applied migrations and the vault table and bucket are both absent. No production data/schema was changed.
+- Latest feature-branch CI run `52111997634` passed: Deno type-check, reachable Git-history secret scan, static HTML/ID/category validation, and payment-helper tests.
+- Current live snapshot: 54/54 public tables have RLS enabled; 6 Auth users; 1 active Super Admin profile with 1 verified MFA factor; 1 active shopkeeper profile and 4 active customer profiles; 1 inactive shop, 1 product, 0 orders, 1 pending-payment subscription, and 1 pending/unverified payment. Do not activate the shop or mark the payment successful without verified gateway evidence.
+- Supabase Security Advisor: one warning remains — leaked-password protection is disabled and is plan-gated on the current Free tier. Performance Advisor reports 56 unused-index notices; do not drop indexes without workload evidence.
+- Six Edge Functions are ACTIVE. The live hotel checkout/verification functions are versions 4/1; the latest per-booking rate-limit guards are present in repository source but are not deployed to production yet. Keep this as a deployment gate.
+- Vault remains Draft / not deployed. Two-tenant and anonymous API denial tests, plus authenticated real-file upload/download/delete browser tests, remain pending. Do not accept applicant documents yet.
+- Other launch gates remain: real Razorpay test-mode acceptance and pending-payment reconciliation, fresh Super Admin MFA login and sensitive-action tests, all-11-category browser acceptance, and verified backup/restore.
