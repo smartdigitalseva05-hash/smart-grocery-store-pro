@@ -1172,8 +1172,44 @@ async function loadShopkeepers(){
  });
  renderOwnerNotifications();
 
+ const progressPanel=document.createElement("section");
+ progressPanel.id="ownerProjectProgressPanel";
+ progressPanel.className="panel shop-section";
+ progressPanel.innerHTML='<div class="row"><div><h2 style="margin:0 0 6px">📊 Project Progress & Pending Work</h2><div class="sub">Evidence-based status snapshot · Code deployment is not the same as live acceptance testing.</div></div><span class="pill">AUDIT SNAPSHOT · 27 DEC 2026</span></div><div class="grid" id="ownerProgressMetrics"><div class="metric"><span>Verified completed</span><strong id="ownerProgressCompleted">4</strong></div><div class="metric"><span>Pending live work</span><strong id="ownerProgressPending">6</strong></div><div class="metric"><span>Blocked / plan-limited</span><strong id="ownerProgressBlocked">1</strong></div></div><div style="margin-top:18px"><h3 style="margin:0 0 10px">✅ Completed</h3><div id="ownerProgressCompletedList" class="shop-list"></div></div><div style="margin-top:18px"><h3 style="margin:0 0 10px">⏳ Pending</h3><div id="ownerProgressPendingList" class="shop-list"></div></div><div style="margin-top:18px"><h3 style="margin:0 0 10px">⚠️ Blocked / Plan-limited</h3><div id="ownerProgressBlockedList" class="shop-list"></div></div><p class="foot">Counts cover only the items listed in this snapshot, not every feature in the platform. This panel does not run a live audit. Update it only after checking repository, deployment, database and real-user tests. Customer index.html and database records were not changed for this dashboard update.</p>';
+ const progressItems={
+  completed:[
+   "Daily Shop Control Center added for orders, collections, pending amounts, stock alerts and product count.",
+   "Shopkeeper dashboard query scoping and order/stock display corrections committed.",
+   "Static project validator passed for the latest verified commit.",
+   "GitHub Pages deployment passed for the latest verified commit."
+  ],
+  pending:[
+   "Owner authenticator MFA: fresh-session login and negative-access tests.",
+   "Razorpay: test-mode success, failure, dismissal, retry and duplicate-verification acceptance tests.",
+   "Digital Seva Vault: upload/download/delete plus unauthorized-access denial tests.",
+   "Backup and restore recovery test.",
+   "Real mobile end-to-end tests for all business categories and shopkeeper workflows.",
+   "Financial calculations: verify sales, profit, stock and ledger totals using real transaction data; the last audit found no orders and only one product."
+  ],
+  blocked:[
+   "Supabase leaked-password protection warning remains unresolved; availability may be restricted by the current plan. Do not treat this security warning as fixed."
+  ]
+ };
+ const renderProgressList=(id,items,status)=>{
+  const list=progressPanel.querySelector("#"+id);
+  for(const item of items){
+   const card=document.createElement("div");card.className="shop-card";
+   const line=document.createElement("div");line.className="shop-meta";
+   const label=document.createElement("strong");label.textContent=item;
+   const pill=document.createElement("span");pill.className="pill";pill.textContent=status;
+   line.append(label,pill);card.appendChild(line);list.appendChild(card);
+  }
+ };
+ renderProgressList("ownerProgressCompletedList",progressItems.completed,"Completed");
+ renderProgressList("ownerProgressPendingList",progressItems.pending,"Pending");
+ renderProgressList("ownerProgressBlockedList",progressItems.blocked,"Blocked");
  const definitions=[
-  {id:"overview",label:"🏠 Overview",nodes:[command,overview]},
+  {id:"overview",label:"🏠 Overview",nodes:[command,overview,progressPanel]},
   {id:"shopApks",label:"📲 Shopkeeper APKs",nodes:[window.__smartBusinessProOwnerShopApkPanel]},
   {id:"searchGuides",label:"🔎 Global Search",nodes:[searchGuides]},
   {id:"masterTools",label:"🧠 Master Tools",nodes:[masterTools]},
