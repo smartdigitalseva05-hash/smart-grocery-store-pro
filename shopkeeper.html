@@ -191,7 +191,7 @@ a{color:#1d4ed8}
  <div class="formgrid" style="margin-top:12px">
   <div class="product"><div class="sub">Today's orders</div><h2 id="dailyOrdersCount">—</h2></div>
   <div class="product"><div class="sub">Paid collection today</div><h2 id="dailyPaidCollection">—</h2></div>
-  <div class="product"><div class="sub">Payment pending</div><h2 id="dailyPendingCollection">—</h2></div>
+  <div class="product"><div class="sub">Uncollected / failed amount</div><h2 id="dailyPendingCollection">—</h2></div>
   <div class="product"><div class="sub">Open orders to handle</div><h2 id="dailyOpenOrders">—</h2></div>
   <div class="product"><div class="sub">Low / out-of-stock products</div><h2 id="dailyLowStock">—</h2></div>
   <div class="product"><div class="sub">Products listed</div><h2 id="dailyProductCount">—</h2></div>
@@ -1162,7 +1162,7 @@ async function exportBusinessReports(){
  try{
   const [p,o]=await Promise.all([
    db.from("products").select("name,price,stock,is_available,created_at,category:categories(name)").eq("shop_id",currentShop.id).order("name").limit(5000),
-   db.from("orders").select("id,total,status,payment_status,created_at").eq("shop_id",currentShop.id).order("created_at",{ascending:false}).limit(5000)
+   db.from("orders").select("id,order_number,total,status,payment_status,created_at").eq("shop_id",currentShop.id).order("created_at",{ascending:false}).limit(5000)
   ]);
   if(p.error)throw p.error;if(o.error)throw o.error;
   const stamp=new Date().toISOString().slice(0,10),slug=String(currentShop.business_name||"shop").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"shop";
@@ -1508,9 +1508,9 @@ async function loadDailyControlCenter(){
  const valid=orders.filter(o=>!excluded(o));
  const paid=valid.filter(o=>String(o.payment_status||"").toLowerCase()==="paid");
  const pending=valid.filter(o=>!["paid","refunded"].includes(String(o.payment_status||"").toLowerCase()));
- const closed=["delivered","completed","cancelled","refunded"].includes.bind(["delivered","completed","cancelled","refunded"]);
+ const closed=status=>["delivered","cancelled","refunded"].includes(status);
  const open=valid.filter(o=>!closed(String(o.status||"").toLowerCase()));
- const lowLimit=Math.max(0,Number($("lowStockLimit")?.value)||5);
+ const lowLimitRaw=Number($("lowStockLimit")?.value);const lowLimit=Number.isFinite(lowLimitRaw)?Math.max(0,lowLimitRaw):5;
  const low=products.filter(p=>Number(p.stock||0)<=lowLimit);
  $("dailyOrdersCount").textContent=orders.length.toLocaleString("en-IN");
  $("dailyPaidCollection").textContent=money(paid.reduce((n,o)=>n+Number(o.total||0),0));
@@ -1521,11 +1521,11 @@ async function loadDailyControlCenter(){
  const orderList=$("dailyOrderFollowups");orderList.replaceChildren();
  const addLine=(target,title,detail)=>{const row=document.createElement("div");row.className="row";const a=document.createElement("span");a.textContent=title;const b=document.createElement("b");b.textContent=detail;row.append(a,b);target.append(row)};
  if(!open.length)addLine(orderList,"No open orders","All caught up");
- else open.slice(0,8).forEach(o=>addLine(orderList,"Order "+String(o.id).slice(0,8)+" · "+(o.status||"new"),money(o.total)));
+ else open.slice(0,8).forEach(o=>addLine(orderList,"Order "+(o.order_number||String(o.id).slice(0,8))+" · "+(o.status||"new"),money(o.total)));
  const stockList=$("dailyStockFollowups");stockList.replaceChildren();
  if(!low.length)addLine(stockList,"No low-stock items","Stock looks okay");
  else low.slice(0,10).forEach(p=>addLine(stockList,p.name,Number(p.stock||0)===0?"OUT OF STOCK":"Stock: "+p.stock));
- host.textContent=(orders.length===500?"Showing latest 500 orders for today. ":"")+"Paid collection is based only on payment_status=paid. Pending amounts are not counted as collected. Low-stock threshold: "+lowLimit+" units. Refresh to update.";
+ host.textContent=(orders.length===500?"Showing latest 500 orders for today. ":"")+"Paid collection is based only on payment_status=paid. Unpaid or failed amounts are not counted as collected. Low-stock threshold: "+lowLimit+" units. Refresh to update.";
 }
 async function loadShopData(){
   const nextShop=shops.find(s=>s.id===$("shopSelect").value)||shops[0];if(!nextShop)return;
