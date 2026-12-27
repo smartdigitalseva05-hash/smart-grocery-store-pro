@@ -982,3 +982,15 @@ Executed inside explicit transactions using `SET LOCAL ROLE` and synthetic JWT s
 - Performance Advisor reports unused indexes; do not drop them without workload evidence.
 - Real browser acceptance testing for all 11 categories, live Razorpay signed-webhook tests, and recovery/backup restore tests remain open. No physical browser/device tests are claimed.
 - `index.html` was not modified in this work.
+
+
+## Execution update — 2026-12-27
+
+### Digital Seva private document vault — In Review (not deployed)
+- Added a private `digital-service-documents` Storage bucket migration with a 10 MB file cap and PDF/JPG/PNG allowlist.
+- Added shop-scoped document metadata with RLS; upload requires an active subscribed shopkeeper, while the owning shopkeeper retains read/delete access for retrieval and cleanup after expiry.
+- Added shopkeeper workspace upload, short-lived signed download links and deletion controls. The public customer request form remains text-only.
+- Added static regression tests for bucket privacy, tenant checks, allowed file types, signed downloads and the public form's no-file boundary.
+- Migration DDL passed a transaction-wrapped syntax dry run against the current database and was rolled back; no production schema, bucket, file or customer record was changed.
+- Remaining: apply only after review, execute two-tenant/anonymous API tests, verify real file upload/download/delete and complete authenticated browser acceptance. Do not accept real documents until these gates pass.
+- The customer storefront `index.html` remains untouched.
