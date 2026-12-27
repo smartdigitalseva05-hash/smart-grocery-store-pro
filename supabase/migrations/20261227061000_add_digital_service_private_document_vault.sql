@@ -41,6 +41,8 @@ create table if not exists public.digital_service_documents (
   shop_id uuid not null references public.shops(id) on delete restrict,
   application_id uuid not null references public.digital_service_applications(id) on delete restrict,
   uploaded_by uuid not null references auth.users(id) on delete restrict,
+  consent_confirmed_by uuid not null references auth.users(id) on delete restrict,
+  consent_confirmed_at timestamptz not null default now(),
   object_path text not null unique,
   file_name text not null,
   mime_type text not null check (mime_type in ('application/pdf','image/jpeg','image/png')),
@@ -76,6 +78,7 @@ on public.digital_service_documents
 for insert to authenticated
 with check (
   uploaded_by = auth.uid()
+  and consent_confirmed_by = auth.uid()
   and private.is_active_subscribed_shop(shop_id)
   and exists (
     select 1
