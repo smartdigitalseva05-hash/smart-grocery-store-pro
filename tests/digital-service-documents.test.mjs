@@ -18,7 +18,7 @@ test("Digital Seva document bucket is private and tightly bounded", () => {
 test("document metadata writes require the active owning shopkeeper and matching case", () => {
   assert.match(migration, /uploaded_by = auth\\.uid\\(\\)/);
   assert.match(migration, /private\\.is_active_subscribed_shop\\(shop_id\\)/);
-  assert.match(migration, /a\\.shop_id = digital_service_documents\\.shop_id/);
+  assert.match(migration, /a\\.shop_id = digital_service_applications\\.shop_id/);
   assert.match(migration, /private\\.is_digital_service_document_owner\\(shop_id\\)/);
   assert.match(migration, /grant select, insert on public\\.digital_service_documents to authenticated/i);
   assert.doesNotMatch(migration, /grant[^;]*delete[^;]*digital_service_documents/i);
