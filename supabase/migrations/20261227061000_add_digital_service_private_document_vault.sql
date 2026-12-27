@@ -55,7 +55,15 @@ create table if not exists public.digital_service_documents (
     and split_part(object_path, '/', 3) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(pdf|jpg|jpeg|png)$'
   ),
   constraint digital_service_documents_mime_extension_check check (
-    (mime_type = 'application/pdf' and object_path ~* '\\.pdf
+    (mime_type = 'application/pdf' and lower(object_path) like '%.pdf')
+    or (mime_type = 'image/jpeg' and (lower(object_path) like '%.jpg' or lower(object_path) like '%.jpeg'))
+    or (mime_type = 'image/png' and lower(object_path) like '%.png')
+  ),
+  constraint digital_service_documents_file_name_check check (
+    length(btrim(file_name)) between 1 and 180
+    and position('/' in file_name) = 0
+    and position(chr(92) in file_name) = 0
+  )
 );
 
 create index if not exists digital_service_documents_application_created_idx
