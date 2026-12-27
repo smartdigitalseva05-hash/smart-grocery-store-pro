@@ -38,8 +38,8 @@ set public = false,
 
 create table if not exists public.digital_service_documents (
   id uuid primary key default gen_random_uuid(),
-  shop_id uuid not null references public.shops(id) on delete cascade,
-  application_id uuid not null references public.digital_service_applications(id) on delete cascade,
+  shop_id uuid not null references public.shops(id) on delete restrict,
+  application_id uuid not null references public.digital_service_applications(id) on delete restrict,
   uploaded_by uuid not null references auth.users(id) on delete restrict,
   object_path text not null unique,
   file_name text not null,
@@ -63,7 +63,7 @@ create index if not exists digital_service_documents_application_created_idx
 alter table public.digital_service_documents enable row level security;
 
 revoke all on public.digital_service_documents from anon, public;
-grant select, insert, delete on public.digital_service_documents to authenticated;
+grant select, insert on public.digital_service_documents to authenticated;
 
 drop policy if exists digital_service_documents_owner_read on public.digital_service_documents;
 create policy digital_service_documents_owner_read
@@ -86,11 +86,62 @@ with check (
   )
 );
 
-drop policy if exists digital_service_documents_owner_delete on public.digital_service_documents;
-create policy digital_service_documents_owner_delete
-on public.digital_service_documents
-for delete to authenticated
-using (private.is_digital_service_document_owner(shop_id));
+create or replace function private.delete_digital_service_document(p_document_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_shop_id uuid;
+  v_object_path text;
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required' using errcode = '42501';
+  end if;
+
+  select d.shop_id, d.object_path
+    into v_shop_id, v_object_path
+  from public.digital_service_documents d
+  where d.id = p_document_id;
+
+  if not found then
+    return;
+  end if;
+
+  if not private.is_digital_service_document_owner(v_shop_id) then
+    raise exception 'Not authorized to delete this document' using errcode = '42501';
+  end if;
+
+  if exists (
+    select 1
+    from storage.objects o
+    where o.bucket_id = 'digital-service-documents'
+      and o.name = v_object_path
+  ) then
+    raise exception 'Delete the stored file before deleting its metadata' using errcode = '55000';
+  end if;
+
+  delete from public.digital_service_documents d
+  where d.id = p_document_id
+    and d.shop_id = v_shop_id;
+end;
+$function$;
+
+revoke all on function private.delete_digital_service_document(uuid) from public, anon;
+grant execute on function private.delete_digital_service_document(uuid) to authenticated;
+
+create or replace function public.delete_digital_service_document(p_document_id uuid)
+returns void
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.delete_digital_service_document(p_document_id);
+$function$;
+
+revoke all on function public.delete_digital_service_document(uuid) from public, anon;
+grant execute on function public.delete_digital_service_document(uuid) to authenticated;
 
 drop policy if exists digital_service_documents_storage_read on storage.objects;
 create policy digital_service_documents_storage_read
