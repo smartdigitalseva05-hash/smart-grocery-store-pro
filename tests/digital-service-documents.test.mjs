@@ -19,6 +19,8 @@ test("Digital Seva document bucket is private and tightly bounded", () => {
 
 test("document metadata writes require the active owning shopkeeper and matching case", () => {
   assert.match(migration, /uploaded_by = auth\.uid\(\)/);
+  assert.match(migration, /consent_confirmed_by = auth\.uid\(\)/);
+  assert.match(migration, /consent_confirmed_at timestamptz not null default now\(\)/);
   assert.match(migration, /private\.is_active_subscribed_shop\(shop_id\)/);
   assert.match(migration, /a\.shop_id = digital_service_documents\.shop_id/);
   assert.match(migration, /private\.is_digital_service_document_owner\(shop_id\)/);
@@ -49,6 +51,8 @@ test("shopkeeper uploads validate size, MIME and file signature and use short-li
   assert.match(workspace, /file\.size>10485760/);
   assert.match(workspace, /application\/pdf","image\/jpeg","image\/png/);
   assert.match(workspace, /hasAllowedDigitalDocumentSignature/);
+  assert.match(workspace, /consentBox\.checked/);
+  assert.match(workspace, /consent_confirmed_by:currentUser\.id/);
   assert.match(workspace, /createSignedUrl\(doc\.object_path,60/);
   assert.match(workspace, /\.remove\(\[doc\.object_path\]\)/);
   assert.match(workspace, /db\.rpc\("delete_digital_service_document"/);
