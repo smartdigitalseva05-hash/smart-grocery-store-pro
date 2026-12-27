@@ -42,7 +42,7 @@ create table if not exists public.digital_service_documents (
   application_id uuid not null references public.digital_service_applications(id) on delete cascade,
   uploaded_by uuid not null references auth.users(id) on delete restrict,
   object_path text not null unique,
-  file_name text not null check (char_length(file_name) between 1 and 180),
+  file_name text not null,
   mime_type text not null check (mime_type in ('application/pdf','image/jpeg','image/png')),
   file_size bigint not null check (file_size between 1 and 10485760),
   created_at timestamptz not null default now(),
