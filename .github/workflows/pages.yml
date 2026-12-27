@@ -93,6 +93,11 @@ jobs:
         with:
           path: .pages-site
 
+      # GitHub's artifact metadata can briefly lag behind a successful upload.
+      # Allow the Pages artifact API to become consistent before deploy-pages reads it.
+      - name: Wait for Pages artifact metadata
+        run: sleep 10
+
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
