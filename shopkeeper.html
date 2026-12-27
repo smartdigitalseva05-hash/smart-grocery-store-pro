@@ -1079,8 +1079,8 @@ async function loadDigitalServiceDocuments(app,container){
    remove.disabled=true;
    const {error:storageError}=await db.storage.from("digital-service-documents").remove([doc.object_path]);
    if(storageError){say("digitalSevaMessage","File could not be deleted from private storage: "+storageError.message,true);remove.disabled=false;return}
-   const {error:rowError}=await db.from("digital_service_documents").delete().eq("id",doc.id).eq("shop_id",shopId);
-   if(rowError){say("digitalSevaMessage","The file was removed, but its list entry needs cleanup: "+rowError.message,true);await loadDigitalServiceDocuments(app,container);return}
+   const {error:rowError}=await db.rpc("delete_digital_service_document",{p_document_id:doc.id});
+   if(rowError){say("digitalSevaMessage","The file was removed, but its private record needs cleanup: "+rowError.message,true);await loadDigitalServiceDocuments(app,container);return}
    say("digitalSevaMessage","Private attachment deleted.");await loadDigitalServiceDocuments(app,container);
   });
   actions.append(download,remove);row.append(info,actions);container.append(row);
@@ -1133,12 +1133,22 @@ async function loadDigitalApplications(){
    const ext=file.type==="application/pdf"?"pdf":file.type==="image/jpeg"?"jpg":"png";
    const path=shopId+"/"+app.id+"/"+digitalDocumentUuid()+"."+ext;
    const safeName=file.name.normalize("NFKC").replace(/[\\/\u0000-\u001F\u007F]/g,"_").trim().slice(0,180)||("document."+ext);
+   const documentId=digitalDocumentUuid();
+   const {error:metaError}=await db.from("digital_service_documents").insert({shop_id:shopId,id:documentId,application_id:app.id,uploaded_by:currentUser.id,object_path:path,file_name:safeName,mime_type:file.type,file_size:file.size});
+   if(metaError){say("digitalSevaMessage","Document record could not be created: "+metaError.message,true);upload.disabled=false;return}
+   if(currentShop?.id!==shopId){await db.rpc("delete_digital_service_document",{p_document_id:documentId});say("digitalSevaMessage","Shop selection changed; upload was cancelled.",true);upload.disabled=false;return}
    say("digitalSevaMessage","Uploading to private storage…");
    const {error:uploadError}=await db.storage.from("digital-service-documents").upload(path,file,{cacheControl:"0",contentType:file.type,upsert:false});
-   if(uploadError){say("digitalSevaMessage","Private upload failed: "+uploadError.message,true);upload.disabled=false;return}
-   if(currentShop?.id!==shopId){await db.storage.from("digital-service-documents").remove([path]);say("digitalSevaMessage","Shop selection changed; upload was cancelled.",true);upload.disabled=false;return}
-   const {error:metaError}=await db.from("digital_service_documents").insert({shop_id:shopId,application_id:app.id,uploaded_by:currentUser.id,object_path:path,file_name:safeName,mime_type:file.type,file_size:file.size});
-   if(metaError){await db.storage.from("digital-service-documents").remove([path]);say("digitalSevaMessage","Document record could not be saved; uploaded file was removed. "+metaError.message,true);upload.disabled=false;return}
+   if(uploadError){
+    await db.storage.from("digital-service-documents").remove([path]);
+    const {error:cleanupError}=await db.rpc("delete_digital_service_document",{p_document_id:documentId});
+    say("digitalSevaMessage","Private upload failed: "+uploadError.message+(cleanupError?"; cleanup needs retry: "+cleanupError.message:""),true);upload.disabled=false;return
+   }
+   if(currentShop?.id!==shopId){
+    await db.storage.from("digital-service-documents").remove([path]);
+    const {error:cleanupError}=await db.rpc("delete_digital_service_document",{p_document_id:documentId});
+    say("digitalSevaMessage","Shop selection changed; upload was cancelled."+(cleanupError?" Cleanup needs retry: "+cleanupError.message:""),true);upload.disabled=false;return
+   }
    fileInput.value="";say("digitalSevaMessage","Private document uploaded.");await loadDigitalServiceDocuments(app,documentList);upload.disabled=!canManageProducts();
   });
   vault.append(vaultTitle,vaultHint,fileLabel,upload,documentList);card.append(vault);
