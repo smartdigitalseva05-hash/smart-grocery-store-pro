@@ -49,11 +49,62 @@ ta:{name:"தமிழ்",code:"ta",v:["இன்றைய கணக்கு",
 te:{name:"తెలుగు",code:"te",v:["నేటి లెక్క","ఉత్పత్తులు మరియు స్టాక్","కొనుగోలు","కొత్త అమ్మకం","బాకీ / ఖర్చు","కస్టమర్ ఆర్డర్లు","నివేదికలు","భాష","డెమో రీసెట్","ఉత్పత్తిని జోడించండి","సేవ్ చేయండి","పరిమాణం","ధర","స్టాక్","కస్టమర్","బాకీ","ఖర్చు","దుకాణ నివేదిక","దుకాణ డ్యాష్‌బోర్డ్","అమ్మకాలు, స్టాక్ మరియు బాకీ లెక్క"]},
 }
 
+
+const SCREEN_TEXT={
+en:{
+".demo":"DEMO MODE · Sample shop and sample data for practice · No real orders or payments",
+".sideNote":"How to use the demo? Add a sale and stock will reduce automatically. Add expenses or credit and check reports. Refresh resets the demo data.",
+"#page-home .metrics .metric:nth-child(1) small":"Today's sales","#page-home .metrics .metric:nth-child(2) small":"Today's expenses","#page-home .metrics .metric:nth-child(3) small":"Customer dues","#page-home .metrics .metric:nth-child(4) small":"Low-stock products",
+"#page-home .metrics .metric:nth-child(1) em":"Demo calculation","#page-home .metrics .metric:nth-child(2) em":"Recorded expenses","#page-home .metrics .metric:nth-child(3) em":"Outstanding credit","#page-home .metrics .metric:nth-child(4) em":"Needs attention",
+"#page-home .cols .panel:first-child h2":"📦 Stock overview","#page-home .cols .panel:last-child h2":"🧠 Today's tasks",
+"#page-home .listrow:nth-child(1) span":"Restock low items","#page-home .listrow:nth-child(2) span":"Follow up on customer dues","#page-home .listrow:nth-child(3) span":"Check new orders",
+"#page-products .heading p":"View products, prices and remaining stock","#page-products #add-product h2":"New product",
+"#product-form label:nth-of-type(1)":"Product name","#product-form label:nth-of-type(2)":"Price (₹)","#product-form label:nth-of-type(3)":"Available stock","#product-form label:nth-of-type(4)":"Low-stock alert",
+"#page-purchase .heading h1":"Purchases / Suppliers","#page-purchase .heading p":"Record incoming stock from suppliers and increase inventory",
+"#purchase-form label:nth-of-type(1)":"Supplier name","#purchase-form label:nth-of-type(2)":"Choose product","#purchase-form label:nth-of-type(3)":"Purchase quantity","#purchase-form label:nth-of-type(4)":"Purchase cost per unit (₹)","#page-purchase .panel:last-child h2":"Purchase history",
+"#page-sale .heading h1":"Record a new sale","#page-sale .heading p":"Stock decreases automatically when a sale is recorded","#sale-form label:nth-of-type(1)":"Choose product","#sale-form label:nth-of-type(2)":"Quantity","#sale-form label:nth-of-type(3)":"Payment","#page-sale .panel:last-child h2":"Today's demo sales",
+"#page-ledger .heading h1":"Credit and expense ledger","#page-ledger .heading p":"Track who owes you and what the shop spent","#page-ledger .panel:first-child h2":"Collect dues / partial payment",
+"#collect-form label:nth-of-type(1)":"Choose customer","#collect-form label:nth-of-type(2)":"Amount collected (₹)","#page-ledger .cols .panel:first-child h2":"Add customer credit","#page-ledger .cols .panel:last-child h2":"Add shop expense",
+"#due-form label:nth-of-type(1)":"Customer name","#due-form label:nth-of-type(2)":"Amount (₹)","#expense-form label:nth-of-type(1)":"Expense reason","#expense-form label:nth-of-type(2)":"Amount (₹)",
+"#page-ledger .cols:last-child .panel:first-child h2":"Outstanding credit","#page-ledger .cols:last-child .panel:last-child h2":"Expense entries",
+"#page-orders .heading h1":"Customer orders","#page-orders .heading p":"View orders and update their status",
+"#page-reports .heading p":"Summary of demo sales, expenses and customer dues","#page-reports .panel h2":"Understand the numbers",
+"#page-reports .panel>p:first-of-type":"Sales minus recorded expenses is a simple difference, not full accounting profit. Cost of goods, tax and other adjustments must also be included.",
+".foot":"Smart Business Pro · Shopkeeper demo · All names, customers, amounts and orders are fictional. Not connected to a live account."
+},
+or:{
+".demo":"ଡେମୋ ମୋଡ୍ · ଅଭ୍ୟାସ ପାଇଁ ନମୁନା ଦୋକାନ ଓ ତଥ୍ୟ · ପ୍ରକୃତ ଅର୍ଡର କିମ୍ବା ପେମେଣ୍ଟ ହେବ ନାହିଁ",
+".sideNote":"ଡେମୋ କିପରି ବ୍ୟବହାର କରିବେ? ନୂଆ ବିକ୍ରୟ ଯୋଡ଼ନ୍ତୁ, ଷ୍ଟକ୍ ଆପେ ଆପେ କମିବ। ଖର୍ଚ୍ଚ/ବାକି ଯୋଡ଼ି ରିପୋର୍ଟ ଦେଖନ୍ତୁ। Refresh କଲେ ଡେମୋ ପୁଣି ଆରମ୍ଭ ହେବ।",
+"#page-home .metrics .metric:nth-child(1) small":"ଆଜିର ବିକ୍ରୟ","#page-home .metrics .metric:nth-child(2) small":"ଆଜିର ଖର୍ଚ୍ଚ","#page-home .metrics .metric:nth-child(3) small":"ଗ୍ରାହକଙ୍କଠାରୁ ପାଇବାକୁ","#page-home .metrics .metric:nth-child(4) small":"କମ୍ ଷ୍ଟକ୍ ଉତ୍ପାଦ",
+"#page-home .metrics .metric:nth-child(1) em":"ଡେମୋ ହିସାବ","#page-home .metrics .metric:nth-child(2) em":"ଲିପିବଦ୍ଧ ଖର୍ଚ୍ଚ","#page-home .metrics .metric:nth-child(3) em":"ବାକି ଟଙ୍କା","#page-home .metrics .metric:nth-child(4) em":"ଧ୍ୟାନ ଦିଅନ୍ତୁ",
+"#page-home .cols .panel:first-child h2":"📦 ଷ୍ଟକ୍ ସ୍ଥିତି","#page-home .cols .panel:last-child h2":"🧠 ଆଜି କଣ କରିବେ?",
+"#page-home .listrow:nth-child(1) span":"କମ୍ ଷ୍ଟକ୍ ଥିବା ସାମଗ୍ରୀ ଆଣନ୍ତୁ","#page-home .listrow:nth-child(2) span":"ଗ୍ରାହକଙ୍କ ବାକି ଟଙ୍କା ମନେ ରଖନ୍ତୁ","#page-home .listrow:nth-child(3) span":"ନୂଆ ଅର୍ଡର ଦେଖନ୍ତୁ",
+"#page-products .heading p":"ଉତ୍ପାଦ, ମୂଲ୍ୟ ଓ ବାକି ଷ୍ଟକ୍ ଦେଖନ୍ତୁ","#page-products #add-product h2":"ନୂଆ ଉତ୍ପାଦ",
+"#product-form label:nth-of-type(1)":"ଉତ୍ପାଦର ନାମ","#product-form label:nth-of-type(2)":"ମୂଲ୍ୟ (₹)","#product-form label:nth-of-type(3)":"ମହଜୁଦ ଷ୍ଟକ୍","#product-form label:nth-of-type(4)":"କମ୍ ଷ୍ଟକ୍ ସତର୍କତା",
+"#page-purchase .heading h1":"ମାଲ କିଣା / ଯୋଗାଣକାରୀ","#page-purchase .heading p":"ଯୋଗାଣକାରୀଙ୍କଠାରୁ ମାଲ ଆସିଲେ ଲେଖନ୍ତୁ ଓ ଷ୍ଟକ୍ ବଢ଼ାନ୍ତୁ",
+"#purchase-form label:nth-of-type(1)":"ଯୋଗାଣକାରୀଙ୍କ ନାମ","#purchase-form label:nth-of-type(2)":"ଉତ୍ପାଦ ବାଛନ୍ତୁ","#purchase-form label:nth-of-type(3)":"କିଣା ପରିମାଣ","#purchase-form label:nth-of-type(4)":"ପ୍ରତି ଏକକ କିଣା ମୂଲ୍ୟ (₹)","#page-purchase .panel:last-child h2":"କିଣା ଇତିହାସ",
+"#page-sale .heading h1":"ନୂଆ ବିକ୍ରୟ ଲେଖନ୍ତୁ","#page-sale .heading p":"ବିକ୍ରୟ ଲେଖିଲେ ଷ୍ଟକ୍ ଆପେ ଆପେ କମିବ","#sale-form label:nth-of-type(1)":"ଉତ୍ପାଦ ବାଛନ୍ତୁ","#sale-form label:nth-of-type(2)":"ପରିମାଣ","#sale-form label:nth-of-type(3)":"ପେମେଣ୍ଟ","#page-sale .panel:last-child h2":"ଆଜିର ଡେମୋ ବିକ୍ରୟ",
+"#page-ledger .heading h1":"ବାକି ଓ ଖର୍ଚ୍ଚ ହିସାବ","#page-ledger .heading p":"କାହାଠାରୁ ଟଙ୍କା ପାଇବେ ଓ ଦୋକାନରେ କେତେ ଖର୍ଚ୍ଚ ହେଲା ଦେଖନ୍ତୁ","#page-ledger .panel:first-child h2":"ବାକି ଆଦାୟ / ଆଂଶିକ ପେମେଣ୍ଟ",
+"#collect-form label:nth-of-type(1)":"ଗ୍ରାହକ ବାଛନ୍ତୁ","#collect-form label:nth-of-type(2)":"ଆଦାୟ ଟଙ୍କା (₹)","#page-ledger .cols .panel:first-child h2":"ଗ୍ରାହକଙ୍କ ବାକି ଯୋଡ଼ନ୍ତୁ","#page-ledger .cols .panel:last-child h2":"ଦୋକାନ ଖର୍ଚ୍ଚ ଯୋଡ଼ନ୍ତୁ",
+"#due-form label:nth-of-type(1)":"ଗ୍ରାହକଙ୍କ ନାମ","#due-form label:nth-of-type(2)":"ଟଙ୍କା (₹)","#expense-form label:nth-of-type(1)":"ଖର୍ଚ୍ଚର କାରଣ","#expense-form label:nth-of-type(2)":"ଟଙ୍କା (₹)",
+"#page-ledger .cols:last-child .panel:first-child h2":"ବାକି ଟଙ୍କା","#page-ledger .cols:last-child .panel:last-child h2":"ଖର୍ଚ୍ଚ ଏଣ୍ଟ୍ରି",
+"#page-orders .heading h1":"ଗ୍ରାହକ ଅର୍ଡର","#page-orders .heading p":"ଅର୍ଡର ଦେଖନ୍ତୁ ଓ ସ୍ଥିତି ବଦଳାନ୍ତୁ",
+"#page-reports .heading p":"ଡେମୋ ବିକ୍ରୟ, ଖର୍ଚ୍ଚ ଓ ଗ୍ରାହକ ବାକିର ସାରାଂଶ","#page-reports .panel h2":"ହିସାବ ବୁଝନ୍ତୁ",
+"#page-reports .panel>p:first-of-type":"ବିକ୍ରୟରୁ ଲିପିବଦ୍ଧ ଖର୍ଚ୍ଚ ବାଦ୍ ଦେଲେ ସରଳ ତଫାତ୍ ମିଳେ। ଏହା ସମ୍ପୂର୍ଣ୍ଣ ହିସାବ ଲାଭ ନୁହେଁ—ମାଲର ମୂଲ୍ୟ, ଟ୍ୟାକ୍ସ ଓ ଅନ୍ୟ ସଂଶୋଧନ ମଧ୍ୟ ଯୋଡ଼ିବା ଆବଶ୍ୟକ।",
+".foot":"Smart Business Pro · ଦୋକାନୀ ଡେମୋ · ସମସ୍ତ ନାମ, ଗ୍ରାହକ, ଟଙ୍କା ଓ ଅର୍ଡର କାଳ୍ପନିକ। ପ୍ରକୃତ ଆକାଉଣ୍ଟ ସହ ଯୋଡ଼ା ନୁହେଁ।"
+}
+};
+function applyScreenLanguage(){
+const dict=SCREEN_TEXT[currentLanguage];if(!dict)return;
+Object.entries(dict).forEach(([selector,value])=>{const node=document.querySelector(selector);if(node&&node.textContent!==value)node.textContent=value});
+const labels=document.querySelectorAll("#product-form label,#purchase-form label,#sale-form label,#collect-form label,#due-form label,#expense-form label");
+if(currentLanguage==="en"||currentLanguage==="or"){const btnText=currentLanguage==="en"?"Save":"ସେଭ୍ କରନ୍ତୁ";document.querySelectorAll("#product-form button,#sale-form button,#purchase-form button,#due-form button,#expense-form button,#collect-form button").forEach(b=>b.textContent=btnText)}
+}
 const LANG_KEYS=["home","products","purchase","sale","ledger","orders","reports","language","reset","addProduct","save","qty","price","stock","customer","due","expense","reportTitle","dashboardTitle","dashboardSub"];
 const LANG_CODES=["hi","en","or","as","bn","brx","doi","gu","kn","ks","kok","mai","ml","mni","mr","ne","pa","sa","sat","sd","ta","te"];
 function languageText(key){const l=LANGS[currentLanguage]||LANGS.hi;return l.v[LANG_KEYS.indexOf(key)]||LANGS.hi.v[LANG_KEYS.indexOf(key)]||key}
 let currentLanguage="hi";
-function applyLanguage(code){currentLanguage=LANGS[code]?code:"hi";const l=LANGS[currentLanguage];document.documentElement.lang=l.code;document.getElementById("language-select").value=currentLanguage;document.getElementById("language-label").textContent="🌐 "+languageText("language");document.querySelectorAll("[data-lang]").forEach(b=>{const k=b.dataset.lang,icons={home:"📊",products:"📦",purchase:"🧺",sale:"🧾",ledger:"📒",orders:"🛍",reports:"📈"};b.textContent=icons[k]+" "+languageText(k)});const ids={home:"page-home",products:"page-products",purchase:"page-purchase",sale:"page-sale",ledger:"page-ledger",orders:"page-orders",reports:"page-reports"};Object.entries(ids).forEach(([k,id])=>{const h=document.querySelector("#"+id+" .heading h1");if(h)h.textContent=languageText(k==="home"?"dashboardTitle":k==="reports"?"reportTitle":k)});const sub=document.querySelector("#page-home .heading p");if(sub)sub.textContent=languageText("dashboardSub");const reset=document.querySelector('#page-home button[onclick="resetDemo()"]');if(reset)reset.textContent="↻ "+languageText("reset");const add=document.querySelector('#page-products .heading button');if(add)add.textContent="＋ "+languageText("addProduct");document.querySelectorAll("#product-form button,#sale-form button,#purchase-form button,#due-form button,#expense-form button,#collect-form button").forEach(b=>{if(b.textContent.includes("Save")||b.textContent.includes("Save")||b.textContent.includes("जोड़ें")||b.textContent.includes("दर्ज"))b.textContent=languageText("save")});try{localStorage.setItem("sbp-demo-language",currentLanguage)}catch(e){}}
+function applyLanguage(code){currentLanguage=LANGS[code]?code:"hi";const l=LANGS[currentLanguage];document.documentElement.lang=l.code;document.getElementById("language-select").value=currentLanguage;document.getElementById("language-label").textContent="🌐 "+languageText("language");document.querySelectorAll("[data-lang]").forEach(b=>{const k=b.dataset.lang,icons={home:"📊",products:"📦",purchase:"🧺",sale:"🧾",ledger:"📒",orders:"🛍",reports:"📈"};b.textContent=icons[k]+" "+languageText(k)});const ids={home:"page-home",products:"page-products",purchase:"page-purchase",sale:"page-sale",ledger:"page-ledger",orders:"page-orders",reports:"page-reports"};Object.entries(ids).forEach(([k,id])=>{const h=document.querySelector("#"+id+" .heading h1");if(h)h.textContent=languageText(k==="home"?"dashboardTitle":k==="reports"?"reportTitle":k)});const sub=document.querySelector("#page-home .heading p");if(sub)sub.textContent=languageText("dashboardSub");const reset=document.querySelector('#page-home button[onclick="resetDemo()"]');if(reset)reset.textContent="↻ "+languageText("reset");const add=document.querySelector('#page-products .heading button');if(add)add.textContent="＋ "+languageText("addProduct");document.querySelectorAll("#product-form button,#sale-form button,#purchase-form button,#due-form button,#expense-form button,#collect-form button").forEach(b=>{if(b.textContent.includes("Save")||b.textContent.includes("Save")||b.textContent.includes("जोड़ें")||b.textContent.includes("दर्ज"))b.textContent=languageText("save")});try{localStorage.setItem("sbp-demo-language",currentLanguage)}catch(e){}applyScreenLanguage();}
 document.getElementById("language-select").innerHTML=LANG_CODES.map(code=>'<option value="'+code+'">'+LANGS[code].name+'</option>').join("");
 document.getElementById("language-select").addEventListener("change",e=>applyLanguage(e.target.value));
 try{applyLanguage(localStorage.getItem("sbp-demo-language")||"hi")}catch(e){applyLanguage("hi")}
@@ -75,5 +126,5 @@ document.getElementById("sale-form").addEventListener("submit",e=>{e.preventDefa
 document.getElementById("due-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);dues.push({name:f.get("name"),amount:+f.get("amount")});e.target.reset();render()});
 document.getElementById("expense-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);expenses.push({name:f.get("name"),amount:+f.get("amount")});e.target.reset();render()});
 document.getElementById("purchase-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target),p=products[+f.get("product")],q=+f.get("qty"),cost=+f.get("cost");if(!p||q<1||cost<0){document.getElementById("purchase-message").textContent="कृपया मात्रा और खरीद कीमत जांचें।";return}p.qty+=q;p.cost=cost;purchases.push({supplier:f.get("supplier"),name:p.name,qty:q,amount:q*cost});document.getElementById("purchase-message").textContent="Purchase दर्ज हुआ। "+p.name+" का नया stock: "+p.qty;e.target.reset();render()});document.getElementById("collect-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target),i=+f.get("dueIndex"),d=dues[i],amt=+f.get("amount");if(!d||amt<=0||amt>d.amount){document.getElementById("collect-message").textContent="वसूली रकम बाकी उधार से अधिक नहीं हो सकती।";return}d.amount=Math.round((d.amount-amt)*100)/100;collections.push({name:d.name,amount:amt});if(d.amount===0)dues.splice(i,1);document.getElementById("collect-message").textContent="Payment दर्ज हुआ: "+money(amt);e.target.reset();render()});function advanceOrder(i){orders[i].status=orders[i].status==="नया"?"तैयार":orders[i].status==="तैयार"?"पूरा":"पूरा";render()}
-resetDemo();
+resetDemo();applyScreenLanguage();
 </script></body></html>
