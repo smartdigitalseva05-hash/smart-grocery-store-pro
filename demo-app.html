@@ -6,7 +6,7 @@
 @media(max-width:430px){.brand{font-size:18px}.shop{font-size:10px}.metric{padding:11px}.metric strong{font-size:20px}.panel{padding:12px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}}
 </style></head><body>
 <div class="demo">DEMO MODE · यह अभ्यास के लिए नकली दुकान और नकली डेटा है · कोई असली ऑर्डर/पेमेंट नहीं होगा</div>
-<div class="layout"><header class="top"><div><div class="brand">🏪 Smart <span>Business</span> Pro</div><div class="sub">Shopkeeper workspace · आसान दुकान प्रबंधन</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><label for="language-select" id="language-label" class="sub">🌐 भाषा</label><select id="language-select" aria-label="Choose language" style="border:1px solid var(--line);border-radius:9px;padding:8px;background:#fff;color:var(--ink);max-width:170px"><option value="hi">हिंदी</option></select><div class="shop">🟢 Demo Kirana Store</div></div></header>
+<div class="layout"><header class="top"><div><div class="brand">🏪 Smart <span>Business</span> Pro</div><div class="sub">Shopkeeper workspace · आसान दुकान प्रबंधन</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><label for="language-select" id="language-label" class="sub">🌐 भाषा</label><select id="language-select" aria-label="Choose language" style="border:1px solid var(--line);border-radius:9px;padding:8px;background:#fff;color:var(--ink);max-width:170px"><option value="hi">हिंदी</option></select><span id="language-status" class="sub" style="max-width:180px">हिंदी · पूर्ण मुख्य स्क्रीन</span><div class="shop">🟢 Demo Kirana Store</div></div></header>
 <div class="grid"><aside class="side"><nav class="nav" id="nav">
 <button class="active" data-page="home" data-lang="home">📊 आज का हिसाब</button><button data-page="products" data-lang="products">📦 Product & Stock</button><button data-page="purchase" data-lang="purchase">🧺 Purchase</button><button data-page="sale" data-lang="sale">🧾 नई बिक्री</button><button data-page="ledger" data-lang="ledger">📒 उधार / खर्च</button><button data-page="orders" data-lang="orders">🛍 Customer Orders</button><button data-page="reports" data-lang="reports">📈 Reports</button>
 </nav><div class="sideNote"><b>Demo कैसे चलाएं?</b><br>नई बिक्री जोड़ें, stock अपने आप घटेगा। खर्च/उधार जोड़ें और रिपोर्ट देखें। Refresh करने पर demo फिर से शुरुआती डेटा पर लौटेगा।</div></aside>
@@ -97,10 +97,27 @@ or:{
 }
 };
 function applyScreenLanguage(){
-const dict=SCREEN_TEXT[currentLanguage];if(!dict)return;
+const dict=SCREEN_TEXT[currentLanguage]||{};
 Object.entries(dict).forEach(([selector,value])=>{const node=document.querySelector(selector);if(node&&node.textContent!==value)node.textContent=value});
-const labels=document.querySelectorAll("#product-form label,#purchase-form label,#sale-form label,#collect-form label,#due-form label,#expense-form label");
-if(currentLanguage==="en"||currentLanguage==="or"){const btnText=currentLanguage==="en"?"Save":"ସେଭ୍ କରନ୍ତୁ";document.querySelectorAll("#product-form button,#sale-form button,#purchase-form button,#due-form button,#expense-form button,#collect-form button").forEach(b=>b.textContent=btnText)}
+const status=document.getElementById("language-status");
+if(status)status.textContent=currentLanguage==="hi"?"हिंदी · मुख्य स्क्रीन उपलब्ध":currentLanguage==="en"?"English · Core screens translated":currentLanguage==="or"?"ଓଡ଼ିଆ · ମୁଖ୍ୟ ସ୍କ୍ରିନ୍ ଅନୁବାଦିତ":"Basic menu translation · Full translation in progress";
+if(currentLanguage==="en"||currentLanguage==="or"){
+const en=currentLanguage==="en",v=en?{
+product:"Product name",price:"Price (₹)",stock:"Available stock",low:"Low-stock alert",supplier:"Supplier name",choose:"Choose product",qty:"Purchase quantity",cost:"Purchase cost per unit (₹)",payment:"Payment",customer:"Customer name",amount:"Amount (₹)",reason:"Expense reason",collect:"Amount collected (₹)",save:"Save"
+}:{
+product:"ଉତ୍ପାଦର ନାମ",price:"ମୂଲ୍ୟ (₹)",stock:"ମହଜୁଦ ଷ୍ଟକ୍",low:"କମ୍ ଷ୍ଟକ୍ ସତର୍କତା",supplier:"ଯୋଗାଣକାରୀଙ୍କ ନାମ",choose:"ଉତ୍ପାଦ ବାଛନ୍ତୁ",qty:"କିଣା ପରିମାଣ",cost:"ପ୍ରତି ଏକକ କିଣା ମୂଲ୍ୟ (₹)",payment:"ପେମେଣ୍ଟ",customer:"ଗ୍ରାହକଙ୍କ ନାମ",amount:"ଟଙ୍କା (₹)",reason:"ଖର୍ଚ୍ଚର କାରଣ",collect:"ଆଦାୟ ଟଙ୍କା (₹)",save:"ସେଭ୍ କରନ୍ତୁ"
+};
+const setLabels=(id,values)=>{const f=document.querySelector(id);if(f)f.querySelectorAll("label").forEach((el,i)=>{if(values[i])el.textContent=values[i]})};
+setLabels("#product-form",[v.product,v.price,v.stock,v.low]);
+setLabels("#purchase-form",[v.supplier,v.choose,v.qty,v.cost]);
+setLabels("#sale-form",[v.choose,v.qty,v.payment]);
+setLabels("#collect-form",[v.customer,v.collect]);
+setLabels("#due-form",[v.customer,v.amount]);
+setLabels("#expense-form",[v.reason,v.amount]);
+document.querySelectorAll("#product-form button,#sale-form button,#purchase-form button,#due-form button,#expense-form button,#collect-form button").forEach(b=>b.textContent=v.save);
+const ph=en?{".demo":"DEMO MODE · Sample shop and data for practice · No real orders or payments","#product-form input[name=name]":"e.g. Soap","#purchase-form input[name=supplier]":"e.g. Sharma Traders","#sale-form input[name=qty]":"Quantity","#due-form input[name=name]":"e.g. Ramesh","#expense-form input[name=name]":"e.g. Electricity bill"}:{".demo":"ଡେମୋ ମୋଡ୍ · ଅଭ୍ୟାସ ପାଇଁ ନମୁନା ଦୋକାନ ଓ ତଥ୍ୟ · ପ୍ରକୃତ ଅର୍ଡର କିମ୍ବା ପେମେଣ୍ଟ ହେବ ନାହିଁ","#product-form input[name=name]":"ଉଦାହରଣ: ସାବୁନ","#purchase-form input[name=supplier]":"ଉଦାହରଣ: ଶର୍ମା ଟ୍ରେଡର୍ସ","#sale-form input[name=qty]":"ପରିମାଣ","#due-form input[name=name]":"ଉଦାହରଣ: ରମେଶ","#expense-form input[name=name]":"ଉଦାହରଣ: ବିଦ୍ୟୁତ୍ ବିଲ୍"};
+Object.entries(ph).forEach(([s,x])=>{const n=document.querySelector(s);if(n)n.placeholder=x});
+}
 }
 const LANG_KEYS=["home","products","purchase","sale","ledger","orders","reports","language","reset","addProduct","save","qty","price","stock","customer","due","expense","reportTitle","dashboardTitle","dashboardSub"];
 const LANG_CODES=["hi","en","or","as","bn","brx","doi","gu","kn","ks","kok","mai","ml","mni","mr","ne","pa","sa","sat","sd","ta","te"];
